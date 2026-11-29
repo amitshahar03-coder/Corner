@@ -9,8 +9,10 @@ hand-offs.
 > **Checked against the docs on 2026-11-29:** Printful API v1 and v2 (beta)
 > at developers.printful.com, and the Shopify GraphQL Admin API version
 > `2026-10` at shopify.dev. Both APIs change, so re-check limits and endpoint
-> details before building. Fees and Printful's claim policy weren't part of
-> that check.
+> details before building. Fees, shipping rates, tax terms and Printful's
+> return policy were checked the same day against shopify.com/pricing,
+> printful.com/shipping, Printful's Terms of Service and Return Policy, and
+> the public catalog API. Prices and policies are US figures unless noted.
 
 ---
 
@@ -150,7 +152,7 @@ Synced from the Printful catalog (`GET /products`, `GET /products/{id}`; v2:
   "color": "Black",
   "color_hex": "#0b0b0b",
   "size": "M",
-  "cost": { "amount": "12.95", "currency": "USD" },
+  "cost": { "amount": "11.92", "currency": "USD" },  // 3001 Black M. XS–XL $11.92; 2XL $13.92, then +$2 per size up to 5XL $19.92
   "in_stock": true                 // kept fresh by the catalog_stock_updated webhook
 }
 ```
@@ -180,8 +182,8 @@ One design on one blank, published as one Shopify product.
   "printful_variant_id": 4017,                         // catalog variant
   "printful_sync_variant_id": "3998...",               // set when the link is made (A)
   "sync_status": "synced",                             // unsynced | synced | ignored
-  "cost": { "amount": "12.95", "currency": "USD" },
-  "price": { "amount": "26.99", "currency": "USD" },
+  "cost": { "amount": "11.92", "currency": "USD" },
+  "price": { "amount": "21.99", "currency": "USD" },   // default rule below, Basic plan, shipping charged separately
   "compare_at_price": null,
   "enabled": true
 }
@@ -242,36 +244,74 @@ One Printful package. An order can ship in several.
   "strategy": "target_margin",          // target_margin | fixed_markup | fixed_price
   "target_margin_pct": 40,
   "min_profit": { "amount": "7.00", "currency": "USD" },
-  "payment_fee_pct": 2.9,               // Shopify Payments online rate: depends on plan and country
+  "payment_fee_pct": 2.9,               // Shopify Payments US online standard card rate (see table below)
   "payment_fee_fixed": "0.30",
+  "third_party_fee_pct": 0,             // only if NOT using Shopify Payments: 2 / 1 / 0.6 / 0.2 by plan
   "shipping_strategy": "charge_printful_rates",  // charge_printful_rates | free_shipping_baked_in
-  "baked_in_shipping": "4.75",          // used only with free_shipping_baked_in
+  "baked_in_shipping": "4.95",          // Printful US shirt rate, first item; each extra item +$2.20
   "round_to": 0.99,
-  "size_surcharge_passthrough": true    // 2XL+ cost more at Printful: price them higher
+  "size_surcharge_passthrough": true    // Printful charges more from 2XL up: price those sizes higher
 }
 ```
 
 Price formula (`target_margin`):
 ```
 cost  = printful_variant.cost + (baked_in_shipping if free shipping else 0)
-raw   = (cost + payment_fee_fixed) / (1 - target_margin - payment_fee_pct)
+raw   = (cost + payment_fee_fixed) / (1 - target_margin - payment_fee_pct - third_party_fee_pct)
 price = max(raw, cost + payment_fee_fixed + min_profit) → round up to .round_to
 ```
-Printful prices don't include sales tax or VAT. Shopify's tax settings handle
-what the customer pays, and Printful bills its own tax on your cost.
+Worked example (Basic plan, 3001 tee, shipping charged separately):
+`(11.92 + 0.30) / (1 − 0.40 − 0.029) = 21.40 → $21.99`. The same tee in 2XL
+gives $24.99. With `free_shipping_baked_in`, cost becomes 11.92 + 4.95 and
+the price is $30.99.
+
+**Shopify fees (US, from shopify.com/pricing):**
+
+| Plan | Monthly (billed yearly / monthly) | Online card rate (Shopify Payments) | Premium cards | Third-party payment provider fee |
+|------|------|------|------|------|
+| Basic | $29 / $39 | 2.9% + 30¢ | 3.5% + 30¢ | 2% |
+| Grow | $79 / $105 | 2.7% + 30¢ | 3.3% + 30¢ | 1% |
+| Advanced | $299 / $399 | 2.5% + 30¢ | 3.1% + 30¢ | 0.6% |
+| Plus | from $2,300 | 2.25% + 30¢ | 2.95% + 30¢ | 0.2% |
+
+International cards add 1% on every plan. The rule uses the standard rate,
+so international and premium-card orders earn slightly less margin than
+planned. Charging Printful's live shipping rates at checkout uses Shopify's
+"live 3rd-party shipping rates", which the pricing page lists from Advanced
+up. On Basic or Grow, use flat shipping rates or `free_shipping_baked_in`.
+
+**Tax:** under Printful's Terms of Service (section 10), you're responsible
+for charging and paying the sales tax, VAT or GST on what you sell, so turn
+on tax collection in Shopify. In some US states and countries Printful also
+charges you tax on its own invoice unless you give it a resale certificate
+or VAT ID. Record that tax in `printful_costs.tax`, so the margin metric
+counts it.
 
 ### 2.10 `Issue`
 | Field              | Type      | Notes                                          |
 |--------------------|-----------|------------------------------------------------|
 | `order_id`         | ref Order |                                                |
 | `type`             | enum      | `misprint` \| `damaged` \| `lost` \| `wrong_item` \| `size_exchange` \| `returned_to_sender` \| `other` |
-| `evidence`         | string[]  | Customer photo URLs (Printful asks for them)   |
+| `evidence`         | string[]  | Customer photo URLs, attached to Printful's problem report |
+| `claim_deadline`   | date      | 30 days after delivery, or after estimated delivery for `lost` |
 | `resolution`       | enum      | `reprint` \| `refund` \| `partial_refund` \| `denied` |
 | `printful_report_ref` | string?| Printful's reference for the reported problem  |
 
-Printful covers misprints and damaged items when reported within its claim
-window (check the current policy). Wrong size ordered by the customer is a
-store cost, not a Printful claim.
+What Printful's Return Policy says (last updated June 3, 2022, and still
+current on 2026-11-29):
+
+| Situation | Deadline | Who pays |
+|-----------|----------|----------|
+| Misprinted, damaged or defective item | 30 days after the product is received | Printful, if it decides the error is theirs |
+| Package lost in transit | 30 days after the estimated delivery date | Printful, if it decides the error is theirs |
+| Wrong or insufficient address: package comes back | n/a | You pay to reship |
+| Unclaimed by the customer: package comes back | Printful donates unclaimed returns after 30 days | You pay to reship |
+| Buyer's remorse, wrong size, size exchange | n/a | You: place a new order at your own cost |
+
+Keep Printful's facility as the return address (the default). If you change
+it, you become liable for returned shipments. Claims are filed as a
+"problem report" in the Printful dashboard; the policy doesn't describe an
+API for them.
 
 ---
 
@@ -535,7 +575,7 @@ without a deploy.
 - id: risky_order_hold
   on: shopify.orders_paid
   if: "order.risk_recommendation in ['INVESTIGATE', 'CANCEL']"
-  do: [ notify: order_risky ]   # In A, turn off Printful auto-confirm, or approve risky orders by hand
+  do: [ notify: order_risky ]   # In A, cancel in Printful before production if the order is fraud
 
 - id: order_not_imported
   on: schedule.hourly
@@ -583,6 +623,12 @@ without a deploy.
 - id: returned_package
   on: printful.shipment_returned
   do: [ open_issue: returned_to_sender, notify: package_returned ]
+  # Get a corrected address and reship within 30 days, or Printful donates it.
+
+- id: claim_deadline_warning
+  on: schedule.daily
+  if: "issue.status == 'open' && !issue.printful_report_ref && issue.claim_deadline - today <= 5"
+  do: [ notify: { template: claim_deadline_soon, include: [order_id, claim_deadline] } ]
 
 - id: retire_dead_products
   on: schedule.daily
@@ -651,8 +697,10 @@ it under 5%.
   the product.
 - **Spend caps:** a daily cap on Printful order value [B only], and on paid
   generation (AI images). Hitting a cap pauses the related rules and alerts.
-  In A, use Printful's billing method limit and manual approval for orders
-  above a set amount.
+  In A, Printful charges your billing method for each order it imports, and
+  nothing in this system can block that. The alert rules are your control.
+  Printful's dashboard order-confirmation settings may add one, but they're
+  documented in its help center, which this check couldn't read.
 - **Webhook security:**
   - Shopify: verify `X-Shopify-Hmac-SHA256` (base64 HMAC-SHA256 of the raw,
     unparsed body with the app's client secret) with a timing-safe compare
