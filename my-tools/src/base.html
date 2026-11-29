@@ -1,0 +1,2478 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>הכלים שלי + עוזר אישי</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap">
+<style>
+/* Layout: one narrow column. Level hero on top, three tabs (today / levels / path) on a bottom bar that works one-handed on a phone. */
+:root{
+  --bg:#EDF0F3; --surface:#FFFFFF; --ink:#15212C; --muted:#566676; --line:#D3DAE2; --soft:#E3E8EE;
+  --accent:#F2A900; --accent-ink:#1B1400; --ok:#12806F; --on-c:#FFFFFF;
+  --c-legs:#2F62C9; --c-core:#7448C0; --c-chest:#D9481F; --c-arms:#C2255C; --c-back:#12806F;
+  --display:"Rubik","Heebo",system-ui,sans-serif; --body:"Heebo",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1722; --surface:#18222F; --ink:#E8EEF4; --muted:#9AA9B8; --line:#28364A; --soft:#213044;
+    --ok:#3CC9B5; --on-c:#0F1722;
+    --c-legs:#6C9BFF; --c-core:#B497F2; --c-chest:#FF7A55; --c-arms:#F06595; --c-back:#3CC9B5;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1722; --surface:#18222F; --ink:#E8EEF4; --muted:#9AA9B8; --line:#28364A; --soft:#213044;
+  --ok:#3CC9B5; --on-c:#0F1722;
+  --c-legs:#6C9BFF; --c-core:#B497F2; --c-chest:#FF7A55; --c-arms:#F06595; --c-back:#3CC9B5;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{max-width:760px;margin:0 auto;padding-block:16px 104px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+
+/* hero */
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.ring{position:relative;width:76px;height:76px}
+.ring svg{width:76px;height:76px;transform:rotate(-90deg)}
+.ring .bg{stroke:var(--soft)} .ring .fg{stroke:var(--accent);transition:stroke-dashoffset .5s}
+.ring .lv{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:26px}
+.hero h1{margin:0;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.2}
+.hero .sub{color:var(--muted);font-size:14px;margin-top:2px}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .5s}
+.stats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.stat{flex:1 1 90px;min-width:0;background:var(--bg);border-radius:12px;padding:8px 12px}
+.stat b{display:block;font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.sync{grid-column:1/-1;font-size:12px;color:var(--muted)}
+
+/* sections */
+.view{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-family:var(--display);font-size:18px;font-weight:700;margin:0}
+.muted{color:var(--muted)}
+.daybar{display:flex;align-items:center;gap:8px}
+.daybar .mid{flex:1;min-width:0;text-align:center}
+.daybar .mid .num{font-size:26px;font-weight:800;line-height:1.1}
+.daybar .mid small{display:block;color:var(--muted);font-size:13px}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.ghost[disabled]{opacity:.4;cursor:default}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.pill.warn{background:var(--accent);color:var(--accent-ink)}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:12px}
+
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.ex.done{border-color:var(--ok)}
+.ex-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ex-top b{font-size:17px;font-weight:700}
+.tgt{font-family:var(--display);font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.tags{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;width:100%}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-width:48px;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-family:var(--display);font-weight:700;font-size:16px;transition:transform .12s}
+.chip.on{background:var(--gc);border-color:var(--gc);color:var(--on-c)}
+.chip:active{transform:scale(.94)}
+.chip.wide{flex:1;min-width:140px}
+.label{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;color:var(--muted);padding:6px 2px 0}
+.cta{min-height:52px;border-radius:14px;border:0;background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-weight:700;font-size:17px;width:100%}
+.cta.alt{background:var(--soft);color:var(--ink)}
+.done-card{border-color:var(--ok);display:flex;flex-direction:column;gap:10px}
+.done-card h2{color:var(--ok)}
+
+/* levels */
+.grp{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:end}
+.grp h3{margin:0;font-family:var(--display);font-size:17px}
+.grp h3 span{font-weight:500;color:var(--muted);font-size:14px;margin-inline-start:6px}
+.grp .lvn{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;color:var(--gc)}
+.grp .bar{grid-column:1/-1;margin-top:6px}
+.grp .bar>i{background:var(--gc)}
+.grp .xp{grid-column:1/-1;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.badge{padding:8px 12px;border-radius:12px;border:2px solid var(--line);font-size:14px;color:var(--muted)}
+.badge.on{border-color:var(--accent);color:var(--ink);background:var(--bg);font-weight:700}
+
+/* path */
+.weeks{display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));gap:6px;align-items:center;margin-top:12px}
+.wk{font-size:12px;color:var(--muted);font-family:var(--display)}
+.cell{aspect-ratio:1;min-height:38px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;padding:0}
+.cell.rest{background:transparent;border-style:dashed;color:var(--muted)}
+.cell.part{border-color:var(--accent)}
+.cell.done{background:var(--ok);border-color:var(--ok);color:var(--on-c)}
+.cell.rest.done{background:transparent;color:var(--ok);border-style:solid}
+.cell.cur{outline:3px solid var(--accent);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:12px}
+
+/* nav + toast */
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:5;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.nav div{max-width:760px;margin:0 auto;display:flex;gap:8px}
+.nav button{flex:1;min-height:48px;border-radius:12px;border:0;background:transparent;font-family:var(--display);font-weight:700;font-size:15px;color:var(--muted)}
+.nav button[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+#toasts{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding-inline:16px}
+.toast{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:500;max-width:100%;animation:pop .25s ease-out}
+.toast.big{border-inline-start:8px solid var(--gc);padding:14px 18px;font-size:17px}
+.toast.big b{font-family:var(--display);font-weight:800}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}.chip,.bar>i,.ring .fg{transition:none}}
+@media (min-width:700px){.view{gap:14px}.hero{padding:20px}}
+/* tools: tasks + stock/shopping share the workout app's tokens */
+.seg{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:12px}
+.seg button{flex:1;min-width:0;min-height:44px;padding:0 2px;border:0;border-radius:10px;background:transparent;font-family:var(--display);font-weight:700;font-size:14px;color:var(--muted)}
+.seg button[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 10px;min-height:62px}
+.row .main{flex:1;min-width:0}
+.row .nm{display:block;max-width:100%;font-weight:700;font-size:17px;line-height:1.3;overflow-wrap:anywhere;background:none;border:0;padding:0;margin:0;text-align:start;color:var(--ink);min-height:28px}
+button.nm{cursor:pointer}
+.row.done .nm{text-decoration:line-through;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--muted)}
+.chk{width:44px;height:44px;flex:none;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:20px;font-weight:800;color:var(--on-c);padding:0}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.icon{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-family:var(--display);font-weight:800;font-size:22px;padding:0}
+.icon:active,.chk:active{transform:scale(.94)}
+.stk{display:flex;align-items:center;gap:4px;flex:none}
+.qty{min-width:36px;text-align:center;font-family:var(--display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.pill.out{background:var(--c-chest);color:var(--on-c)}
+.pill.ok{background:var(--ok);color:var(--on-c)}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow input{flex:1;min-width:0}
+.addrow .cta{width:auto;flex:none;padding:0 20px}
+input[type=text]{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;width:100%;min-width:0}
+input[type=text]:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.full{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-size:13px;color:var(--muted);font-weight:500}
+.btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.btns .cta{flex:1 1 120px;width:auto}
+.cta.bad{background:var(--c-chest);color:var(--on-c)}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);border-style:dashed}
+.banner span{min-width:0;font-size:14px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+.label.split{display:flex;align-items:center;justify-content:space-between}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:44px;padding:0 6px;font-size:14px}
+.catbar{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin-inline:-2px;scrollbar-width:none}
+.catbar::-webkit-scrollbar{display:none}
+.catchip{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--line);background:var(--surface);font-family:var(--display);font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap}
+.catchip .cnt{font-weight:500;font-size:13px;color:var(--muted)}
+.catchip[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.catchip[aria-current="true"] .cnt{color:var(--accent-ink)}
+input[type=date]{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;width:100%;min-width:0}
+input[type=date]:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.daybar .mid .num.sm{font-size:19px;line-height:1.25;font-weight:700}
+.chk.dis{opacity:.3;pointer-events:none}
+textarea{width:100%;min-height:120px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font:inherit;line-height:1.45;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.err{color:var(--c-chest);margin-top:10px;font-weight:500}
+.row.off{opacity:.55}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px}
+.cta[disabled]{opacity:.45;cursor:default}
+.kinds{display:flex;flex-wrap:wrap;gap:8px}
+.wk7{display:flex;gap:4px;flex:none}
+.wd{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);font-family:var(--display);font-weight:700;font-size:11px;display:grid;place-items:center;color:var(--muted);background:var(--bg)}
+.wd.on{background:var(--ok);border-color:var(--ok);color:var(--on-c)}
+.wd.today{outline:2px solid var(--accent);outline-offset:1px}
+.wd.fut{opacity:.5}
+.amt{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.amt.big{font-size:18px;font-weight:800;flex:none}
+.amt.neg{color:var(--c-chest)}
+.amt small{font-weight:500;color:var(--muted);font-size:13px}
+.tot .stat b.amt{font-size:20px}
+.warnline{margin:10px 0 0;color:var(--c-chest);font-weight:500;font-size:14px}
+.mcat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mcat .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mcat .top b{font-size:16px;min-width:0;overflow-wrap:anywhere}
+.mcat .bar{margin-top:0;height:8px}
+.mcat .bar>i{background:var(--gc)}
+.mcat.over .bar>i{background:var(--c-chest)}
+.mcat .bot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ghost.add{min-height:44px;padding:0 12px;font-size:14px}
+.stack{display:flex;gap:2px;height:14px;border-radius:99px;overflow:hidden}
+.stack i{display:block;height:100%;min-width:2px;background:var(--gc)}
+.stack i.rest,.sw.rest{background:var(--line)}
+.legend2{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 14px;align-items:center;margin-top:14px;font-size:15px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gc);margin-inline-end:8px}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0}
+input[type=text].amtin{width:104px;flex:none;text-align:center;min-height:48px;font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+.dot{flex:none}
+.vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+label.cta{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.kbtn{min-height:44px;padding:0 16px;border-radius:99px;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--on-c);flex:none}
+.kbtn.bas{background:var(--c-back)}
+.kbtn.lux{background:var(--c-arms)}
+.kbtn.fee{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+select.sel{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;padding:0 10px}
+.row.sub{padding-inline-start:18px;opacity:.9}
+.badge-n{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:6px;border-radius:99px;background:var(--c-chest);color:var(--on-c);font-size:12px;line-height:20px}
+.seg button{font-size:13px}
+.gap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:2px dashed var(--line);border-radius:12px;color:var(--muted);font-size:14px}
+.row.fx{background:var(--soft);border-style:dashed}
+.wkrow{width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer}
+.wkrow.cur{border-color:var(--accent);border-width:2px}
+.wkrow .nm{font-size:16px}
+input[type=time]{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;width:100%;min-width:0}
+.cta.mic{background:var(--soft);color:var(--ink);margin-top:10px}
+.cta.mic.rec{background:var(--c-chest);color:var(--on-c)}
+.partial{color:var(--muted);font-size:14px;margin-top:6px;min-height:20px}
+</style>
+
+<div class="app" dir="rtl" lang="he">
+  <div class="seg" id="seg" hidden></div>
+  <header class="hero" id="hero" hidden></header>
+  <main class="view" id="view"></main>
+</div>
+<nav class="nav" aria-label="ניווט ראשי"><div id="nav"></div></nav>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+document.documentElement.lang = "he";
+document.documentElement.dir = "rtl";
+
+/* ---------- exercise catalogue ---------- */
+const GROUPS = {
+  legs:{n:"רגליים"}, core:{n:"ליבה"}, chest:{n:"חזה"}, arms:{n:"ידיים"}, back:{n:"גב"}
+};
+const GORDER = ["legs","core","chest","arms","back"];
+const EX = {
+  pu:{n:"שכיבות שמיכה", g:[["chest",.7],["arms",.3]], m:1},
+  dpu:{n:"שכיבות יהלום", g:[["arms",.6],["chest",.4]], m:1.5},
+  dip:{n:"יד אחורית (דיפס)", g:[["arms",1]], m:1.5},
+  sq:{n:"סקוואטים", g:[["legs",1]], m:1},
+  lg:{n:"לאנג׳ים", g:[["legs",1]], m:1.2},
+  lr:{n:"הרמות רגליים", g:[["core",1]], m:1},
+  cr:{n:"כפיפות בטן", g:[["core",1]], m:1},
+  mc:{n:"מאונטיין קליימבר", g:[["core",1]], m:1},
+  jk:{n:"אולרים", g:[["core",1]], m:1.2},
+  tw:{n:"טוויסט עם 5 ק״ג", g:[["core",1]], m:1.5},
+  pl:{n:"פלאנק", g:[["core",1]], m:.3, sec:true},
+  sm:{n:"סופרמן", g:[["back",1]], m:2.5},
+  kb:{n:"קטלבל", g:[["back",.6],["legs",.4]], m:2},
+  ar:{n:"הרמות יד 5 ק״ג", g:[["arms",1]], m:1.5},
+  fr:{n:"יד קדמית", g:[["arms",1]], m:2},
+  pg:{n:"פינגווין בעמידה 5 ק״ג", g:[["arms",1]], m:2},
+  hl:{n:"היילו", g:[["core",1]], m:2}
+};
+
+/* ---------- days 1-30, as collected ---------- */
+const R = "";
+const D = {
+ 1:"pu 2x20;sq 3x20",
+ 2:"pu 2x20;cr 2x20;mc 2x20;pl 2x60",
+ 3:"pu 3x12;sq 3x15;pl 3x45;lr 3x15",
+ 4:"pu 3x12;dpu 3x8;lr 3x10;tw 3x16",
+ 5:"pu 3x15;sq 3x20;jk 3x12;pl 3x60;tw 2x12",
+ 6:"pu 3x16;sq 5x20;lr 4x20",
+ 7:"pu 4x15;lr 4x15;cr 4x15;sq 4x15",
+ 8:R,
+ 9:"sq 2x12;dpu 2x12;lg 2x12;cr 2x12;lr 2x12;pu 4x12",
+ 10:R,
+ 11:"pu 1x25;sq 1x40;lr 1x30;dip 1x20;dpu 1x12;lg 1x20;pl 1x60;sq 1x20;tw 1x20;lr 1x15",
+ 12:"#סבב חימום;pu 1x10;sq 1x20;lr 1x15;lg 1x20;tw 1x20;#סבב אימון;pu 1x25;sq 1x30",
+ 13:"#סבב חימום;pu 1x10;sq 1x20;lr 1x15;lg 1x20;tw 1x20;#סבב אימון;pu 1x25;sq 1x30;lr 1x25;lg 1x20;tw 1x20",
+ 14:R,
+ 15:"pu 1x28;sq 1x35;lr 1x35;lg 1x20;tw 1x25;dpu 1x12;dip 1x15;sm 1x10;cr 1x12",
+ 16:R,
+ 17:"pu 1x22;sq 1x40;lr 1x40;lg 1x30;dip 1x12;sm 1x15;dpu 1x15;tw 1x30;pl 1x60;cr 1x25",
+ 18:R,
+ 19:"pu 1x25;sq 1x45;lr 1x42;dpu 1x15;sm 1x15;lg 1x20;tw 1x40;dip 1x15;cr 1x15",
+ 20:R,
+ 21:"pu 1x30;sq 1x45;lr 1x30;lg 1x24;tw 1x30;dpu 1x12;pl 1x60;sm 1x15;dip 1x12;cr 1x25",
+ 22:"pu 1x25;sq 1x40;lr 1x25;dip 1x15;sm 1x15;lg 1x24;dpu 1x10;cr 1x22;tw 1x20;pl 1x45",
+ 23:"pu 1x25;sq 1x45;lr 1x25;lg 1x24;dip 1x15;sm 1x15;tw 1x40;pl 1x60;dpu 1x15;cr 1x23",
+ 24:"pu 1x30;sq 1x40;lr 1x30;lg 1x24;tw 1x40;dpu 1x20;dip 1x12;pl 1x60;sm 1x10;cr 1x20",
+ 25:"pu 1x30;sq 1x40;lr 1x40;lg 1x30;tw 1x35;dpu 1x20;dip 1x12;sm 1x15;pl 1x75;cr 1x21",
+ 26:"pu 1x32;lr 1x40;sq 1x30;sm 1x22;tw 1x30;dip 1x15;cr 1x20;dpu 1x18",
+ 27:"pu 1x20;sq 1x22;lr 1x20;tw 1x20;pl 1x60;sm 1x12;cr 1x20;kb 1x15;hl 1x5;cr 1x20",
+ 28:"pu 1x20;lr 1x25;sq 1x30;sm 1x15;tw 1x32;ar 1x10;kb 1x10;fr 1x10;cr 1x20",
+ 29:"pu 1x30;lr 1x40;sq 1x30;sm 1x15;tw 1x30;ar 1x15;kb 1x12;fr 1x10;cr 1x20;pg 1x10",
+ 30:"pu 1x25;lr 1x50;fr 1x10;kb 1x20;sm 1x15;dpu 1x15;ar 1x15;tw 1x20;sq 1x20;cr 1x20"
+};
+
+/* ---------- days 31+: same templates as the spreadsheet ---------- */
+const TPL = [
+  [["pu",30],["dpu",20],["dip",12],["sq",40],["lg",30],["lr",40],["cr",21],["sm",15],["tw",35],["pl",75]],
+  [["pu",30],["sq",30],["lr",40],["cr",20],["sm",15],["tw",30],["ar",15],["kb",12],["fr",10],["pg",10]],
+  [["pu",25],["dpu",15],["sq",20],["lr",50],["cr",20],["sm",15],["tw",20],["ar",15],["kb",20],["fr",10]]
+];
+const TNAME = ["א","ב","ג"];
+const RATE = 0.06, DELOAD = 0.8;
+const cache = {};
+function getDay(day){
+  if (cache[day]) return cache[day];
+  let info;
+  if (day <= 30){
+    const s = D[day];
+    if (!s) info = {rest:true};
+    else info = {items: s.split(";").map(p => {
+      if (p[0] === "#") return {label:p.slice(1)};
+      const [k, sr] = p.split(" "); const [sets, reps] = sr.split("x").map(Number);
+      return {k, sets, reps};
+    })};
+  } else {
+    const k = day - 31, w0 = Math.floor(k/7), w = w0 + 1, p = k % 7;
+    if (p === 6) info = {rest:true};
+    else {
+      const t = (k - w0) % 3;
+      const deload = (w % 4 === 0);
+      const mult = (1 + RATE*(w-1)) * (deload ? DELOAD : 1);
+      info = {tpl:TNAME[t], deload, items: TPL[t].map(([key, base]) => {
+        const e = EX[key];
+        const reps = e.sec ? Math.round(base*mult/5)*5 : Math.round(base*mult);
+        return {k:key, sets:1, reps};
+      })};
+    }
+  }
+  cache[day] = info; return info;
+}
+
+/* ---------- scoring ---------- */
+const GS = 70, OS = 160;
+const lvlOf = (xp, s) => Math.floor((1 + Math.sqrt(1 + 4*xp/s))/2);
+const needFor = (n, s) => s*n*(n-1);
+const TITLES = ["מתחיל","מתאמן","מתמיד","חזק","מוצק","פלדה","ברזל","טיטניום","אגדה","על־אנושי"];
+const titleOf = l => TITLES[Math.min(l-1, TITLES.length-1)];
+const SPAN = 180; // days the engine can score (90 plan + continuation)
+
+let state = {s:{}, r:{}, ts:0, last:0};
+try { const raw = localStorage.getItem("plan90"); if (raw){ const o = JSON.parse(raw); if (o && o.s) state = o; } } catch(e){}
+
+function dayStats(day, st){
+  const info = getDay(day);
+  if (info.rest) return {rest:true, full: !!st.r[day]};
+  let total = 0, done = 0, any = false;
+  info.items.forEach((it, i) => { if (it.label) return; total += it.sets; const d = Math.min(st.s[day+":"+i]||0, it.sets); done += d; if (d) any = true; });
+  return {rest:false, total, done, any, full: total > 0 && done === total};
+}
+
+function compute(st){
+  const g = {}; GORDER.forEach(k => g[k] = 0);
+  let bonus = 0;
+  const tot = {pu:0, sq:0, lr:0, pl:0};
+  const flags = [];
+  for (let day = 1; day <= SPAN; day++){
+    const info = getDay(day);
+    const ds = dayStats(day, st);
+    flags[day] = ds;
+    if (info.rest){ if (ds.full) bonus += 20; continue; }
+    info.items.forEach((it, i) => {
+      if (it.label) return;
+      const n = Math.min(st.s[day+":"+i]||0, it.sets);
+      if (!n) return;
+      const e = EX[it.k], xp = n*it.reps*e.m;
+      e.g.forEach(([grp, sh]) => g[grp] += xp*sh);
+      if (tot[it.k] !== undefined) tot[it.k] += n*it.reps;
+    });
+    if (ds.full) bonus += 40;
+  }
+  const lv = {}; GORDER.forEach(k => lv[k] = lvlOf(g[k], GS));
+  const sum = GORDER.reduce((a,k) => a + g[k], 0) + bonus;
+  // streak over workout days only
+  let run = 0, best = 0, streak = 0;
+  let lastFull = 0;
+  for (let day = 1; day <= SPAN; day++){
+    if (flags[day].rest) continue;
+    if (flags[day].full){ run++; best = Math.max(best, run); lastFull = day; streak = run; }
+    else { run = 0; }
+  }
+  // streak counts only if no later workout day was started-but-broken before the latest full day
+  let fullDays = 0; for (let d = 1; d <= SPAN; d++) if (!flags[d].rest && flags[d].full) fullDays++;
+  return {g, lv, overall:sum, olv:lvlOf(sum, OS), streak, best, tot, flags, fullDays, bonus};
+}
+
+function defaultDay(){
+  const c = compute(state);
+  const idle = Date.now() - (state.last||0) > 14*3600*1000;
+  for (let day = 1; day <= SPAN; day++){
+    const f = c.flags[day];
+    if (f.full) continue;
+    if (f.rest && idle && state.last) continue;
+    return day;
+  }
+  return SPAN;
+}
+
+/* ---------- ui state ---------- */
+let tab = "today", expanded = false, touched = false;
+let app = "home";
+try { const a = localStorage.getItem("app1"); if (a === "tasks" || a === "shop" || a === "money" || a === "workout" || a === "assistant" || a === "home") app = a; } catch(e){}
+const view = {day: defaultDay()};
+let syncMsg = "טוען סנכרון…";
+const $ = id => document.getElementById(id);
+
+function fmtTarget(it){
+  const e = EX[it.k];
+  const unit = e.sec ? "שנ׳" : "";
+  if (it.sets > 1) return it.sets + " × " + it.reps + (unit ? " " + unit : "");
+  return it.reps + (e.sec ? " שניות" : " חזרות");
+}
+
+function renderHero(c){
+  const p = (c.overall - needFor(c.olv, OS)) / (needFor(c.olv+1, OS) - needFor(c.olv, OS));
+  const circ = 2*Math.PI*32;
+  const total = 90, pct = Math.min(100, Math.round(c.fullDays/total*100));
+  $("hero").innerHTML =
+    '<div class="ring"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bg" cx="38" cy="38" r="32" fill="none" stroke-width="8"/>' +
+    '<circle class="fg" cx="38" cy="38" r="32" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+circ.toFixed(1)+'" stroke-dashoffset="'+(circ*(1-p)).toFixed(1)+'"/></svg>' +
+    '<div class="lv">'+c.olv+'</div></div>' +
+    '<div><h1>רמה '+c.olv+' · '+titleOf(c.olv)+'</h1>' +
+    '<div class="sub num">'+Math.round(c.overall).toLocaleString("he-IL")+' נק׳ · עוד '+Math.max(1,Math.ceil(needFor(c.olv+1, OS)-c.overall)).toLocaleString("he-IL")+' לרמה הבאה</div>' +
+    '<div class="bar"><i style="width:'+(p*100).toFixed(1)+'%"></i></div></div>' +
+    '<div class="stats">' +
+    '<div class="stat"><b>'+c.streak+'</b><span>אימונים ברצף</span></div>' +
+    '<div class="stat"><b>'+c.fullDays+'<small class="muted"> / 90</small></b><span>אימונים שהושלמו</span></div>' +
+    '<div class="stat"><b>'+pct+'%</b><span>מהמסלול</span></div></div>' +
+    '<div class="sync">'+syncMsg+'</div>';
+}
+
+function renderToday(c){
+  const day = view.day, info = getDay(day), ds = c.flags[day];
+  const week = Math.ceil(day/7);
+  let h = '<div class="card"><div class="daybar">' +
+    '<button class="ghost" data-act="prev" '+(day<=1?'disabled':'')+' aria-label="יום קודם">→ הקודם</button>' +
+    '<div class="mid"><div class="num">יום '+day+'</div><small>שבוע '+week+(day>90?' · המשך':'')+(info.tpl?' · אימון '+info.tpl:'')+'</small></div>' +
+    '<button class="ghost" data-act="next" '+(day>=SPAN?'disabled':'')+' aria-label="יום הבא">הבא ←</button></div>';
+  if (info.deload) h += '<p style="margin:12px 0 0"><span class="pill warn">שבוע הורדת עומס</span> <span class="muted">הנפח ירד ל־80% כדי להתאושש.</span></p>';
+  if (!info.rest){
+    const pc = ds.total ? ds.done/ds.total*100 : 0;
+    h += '<div class="bar"><i style="width:'+pc.toFixed(0)+'%"></i></div><div class="prog"><span>'+ds.done+' מתוך '+ds.total+' סטים</span><span>'+Math.round(pc)+'%</span></div>';
+  }
+  h += '</div>';
+  if (info.rest){
+    h += '<div class="card"><h2>יום מנוחה</h2><p class="muted" style="margin:6px 0 14px">השרירים גדלים כשהם נחים. אפשר לטייל, למתוח ולישון טוב.</p>' +
+      '<button class="cta '+(ds.full?'alt':'')+'" data-act="rest" data-day="'+day+'">'+(ds.full?'נחתי · לבטל':'נחתי היום · +20 נק׳')+'</button></div>';
+    $("view").innerHTML = h; return;
+  }
+  info.items.forEach((it, i) => {
+    if (it.label){ h += '<div class="label">'+it.label+'</div>'; return; }
+    const e = EX[it.k], n = Math.min(state.s[day+":"+i]||0, it.sets);
+    const gk = e.g[0][0];
+    const names = e.g.map(x => GROUPS[x[0]].n).join(" · ");
+    h += '<div class="ex'+(n===it.sets?' done':'')+'" style="--gc:var(--c-'+gk+')">' +
+      '<div class="ex-top"><b>'+e.n+'</b><span class="tgt">'+fmtTarget(it)+'</span>' +
+      '<div class="tags"><span class="dot" style="background:var(--c-'+gk+')"></span>'+names+'</div></div><div class="chips">';
+    if (it.sets === 1){
+      h += '<button class="chip wide'+(n>=1?' on':'')+'" data-act="set" data-day="'+day+'" data-i="'+i+'" data-n="1" aria-pressed="'+(n>=1)+'">'+(n>=1?'בוצע ✓':'סימנתי')+'</button>';
+    } else {
+      for (let j = 1; j <= it.sets; j++)
+        h += '<button class="chip'+(n>=j?' on':'')+'" data-act="set" data-day="'+day+'" data-i="'+i+'" data-n="'+j+'" aria-pressed="'+(n>=j)+'" aria-label="סט '+j+'">'+j+'</button>';
+    }
+    h += '</div></div>';
+  });
+  if (ds.full){
+    h += '<div class="card done-card"><h2>יום '+day+' הושלם</h2><p class="muted" style="margin:0">+40 נק׳ בונוס על אימון מלא. כל הכבוד.</p>' +
+      '<button class="cta" data-act="next">ליום הבא</button></div>';
+  } else {
+    h += '<button class="cta" data-act="all" data-day="'+day+'">סיימתי את כל האימון</button>';
+  }
+  $("view").innerHTML = h;
+}
+
+function renderLevels(c){
+  let h = '<div class="card"><h2>רמות לפי אזור</h2><p class="muted" style="margin:4px 0 0">כל סט שסימנת מוסיף נקודות לאזורים שהתרגיל עובד עליהם.</p></div>';
+  GORDER.forEach(k => {
+    const l = c.lv[k], xp = c.g[k];
+    const a = needFor(l, GS), b = needFor(l+1, GS), p = (xp - a)/(b - a);
+    h += '<div class="card grp" style="--gc:var(--c-'+k+')"><h3>'+GROUPS[k].n+'<span>'+titleOf(l)+'</span></h3><div class="lvn">'+l+'</div>' +
+      '<div class="bar"><i style="width:'+(p*100).toFixed(1)+'%"></i></div>' +
+      '<div class="xp">'+Math.round(xp).toLocaleString("he-IL")+' / '+b.toLocaleString("he-IL")+' נק׳ לרמה '+(l+1)+'</div></div>';
+  });
+  const minL = Math.min(...GORDER.map(k => c.lv[k]));
+  const B = [
+    ["אימון ראשון", c.fullDays >= 1],
+    ["3 ברצף", c.best >= 3], ["שבוע ברצף", c.best >= 7], ["14 ברצף", c.best >= 14], ["30 ברצף", c.best >= 30],
+    ["500 שכיבות שמיכה", c.tot.pu >= 500], ["1,000 שכיבות שמיכה", c.tot.pu >= 1000],
+    ["1,000 סקוואטים", c.tot.sq >= 1000], ["30 דקות פלאנק", c.tot.pl >= 1800],
+    ["רמה 5 בכל אזור", minL >= 5]
+  ];
+  h += '<div class="card"><h2>הנתונים שלך</h2><div class="tot">' +
+    '<div class="stat"><b>'+c.tot.pu.toLocaleString("he-IL")+'</b><span>שכיבות שמיכה</span></div>' +
+    '<div class="stat"><b>'+c.tot.sq.toLocaleString("he-IL")+'</b><span>סקוואטים</span></div>' +
+    '<div class="stat"><b>'+c.tot.lr.toLocaleString("he-IL")+'</b><span>הרמות רגליים</span></div>' +
+    '<div class="stat"><b>'+Math.round(c.tot.pl/60)+'</b><span>דקות פלאנק</span></div></div>' +
+    '<h2 style="margin-top:16px">הישגים</h2><div class="badges">' +
+    B.map(([t,on]) => '<span class="badge'+(on?' on':'')+'">'+t+'</span>').join("") + '</div></div>';
+  $("view").innerHTML = h;
+}
+
+function renderPath(c){
+  const weeks = expanded ? 26 : 13;
+  let h = '<div class="card"><h2>מסלול</h2><p class="muted" style="margin:4px 0 0">לחיצה על יום פותחת אותו. אפשר להשלים ימים שדילגת עליהם.</p><div class="weeks">';
+  for (let w = 0; w < weeks; w++){
+    h += '<div class="wk">שבוע '+(w+1)+'</div>';
+    for (let d = w*7+1; d <= w*7+7; d++){
+      const f = c.flags[d]; let cls = "cell";
+      if (f.rest) cls += " rest";
+      if (f.full) cls += " done"; else if (f.any) cls += " part";
+      if (d === view.day) cls += " cur";
+      h += '<button class="'+cls+'" data-act="go" data-day="'+d+'" aria-label="יום '+d+'">'+d+'</button>';
+    }
+  }
+  h += '</div><div class="legend"><span>מלא = הושלם</span><span>מסגרת צהובה = התחלת</span><span>מקווקו = מנוחה</span></div>';
+  h += '<button class="cta alt" style="margin-top:14px" data-act="expand">'+(expanded?'הסתר שבועות המשך':'הצג שבועות המשך (91 ואילך)')+'</button></div>';
+  $("view").innerHTML = h;
+}
+
+function renderNav(){
+  const nb = {tasks:taskBadge(), shop:buyCount()};
+  const T = [["home","בית"],["tasks","משימות"],["assistant","עוזר"],["shop","קניות"],["money","כסף"],["workout","אימון"]];
+  $("nav").innerHTML = T.map(([k,t]) => '<button data-act="app" data-app="'+k+'"'+(app===k?' aria-current="page"':'')+'>'+t+(nb[k] ? '<span class="badge-n">'+nb[k]+'</span>' : '')+'</button>').join("");
+}
+function renderSeg(){
+  const el = $("seg"); let T = null, cur = null, act = null;
+  if (app === "workout"){ T = [["run","ריצה 10K"],["climb","טיפוס"],["today","כוח"],["levels","רמות"],["path","מסלול"]]; cur = tab; act = "tab"; }
+  else if (app === "shop"){ T = [["buy","לקנות ("+buyCount()+")"],["stock","מלאי"],["wish","משאלות"]]; cur = shopTab; act = "stab"; }
+  else if (app === "tasks"){ T = [["today","היום"],["plan","לוז"],["week","שבוע"],["month","חודש"],["year","שנה"],["once","מזדמן"],["all","הכול"]]; cur = taskTab; act = "ttab"; }
+  else if (app === "money"){ T = [["over","סקירה"],["exp","הוצאות"],["plan","חלוקה"],["rcp","קבלות"],["pay","שכר"]]; cur = mTab; act = "mtab"; }
+  if (!T){ el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  el.innerHTML = T.map(([k,t]) => '<button data-act="'+act+'" data-tab="'+k+'"'+(cur===k?' aria-current="page"':'')+'>'+t+'</button>').join("");
+}
+
+function render(){
+  renderNav(); renderSeg();
+  const hero = $("hero");
+  if (app === "workout"){
+    const c = compute(state);
+    if (tab === "run" || tab === "climb"){ hero.hidden = true; if (tab === "run") renderRun(); else renderClimb(); return; }
+    hero.hidden = false; renderHero(c);
+    if (tab === "today") renderToday(c); else if (tab === "levels") renderLevels(c); else renderPath(c);
+  } else {
+    hero.hidden = true;
+    if (app === "home"){ if (typeof renderHome === "function") renderHome(); } else if (app === "tasks") renderTasks(); else if (app === "assistant"){ if (typeof renderAssistant === "function") renderAssistant(); } else if (app === "money") renderMoney(); else renderShop();
+  }
+}
+
+/* ---------- toasts ---------- */
+function toast(html, big, color){
+  const el = document.createElement("div");
+  el.className = "toast" + (big ? " big" : "");
+  if (color) el.style.setProperty("--gc", color);
+  el.innerHTML = html;
+  $("toasts").appendChild(el);
+  setTimeout(() => el.remove(), big ? 3600 : 1400);
+  while ($("toasts").children.length > 3) $("toasts").firstChild.remove();
+}
+
+/* ---------- persistence ---------- */
+let dbDoc = null, dbBusy = false, dbDirty = false, dbTimer = null;
+function setSync(m){
+  const t = {ok:"מסונכרן בין המכשירים", local:"נשמר רק במכשיר הזה", err:"הסנכרון נכשל, נשמר במכשיר הזה", slow:"הסנכרון איטי, ההתקדמות נשמרת במכשיר"}[m] || m;
+  syncMsg = t; const el = document.querySelector(".sync"); if (el) el.textContent = t;
+}
+function localSave(){ try { localStorage.setItem("plan90", JSON.stringify(state)); } catch(e){} }
+function queueDb(){ if (!dbDoc) return; dbDirty = true; clearTimeout(dbTimer); dbTimer = setTimeout(flushDb, 500); }
+async function flushDb(){
+  if (dbBusy || !dbDirty || !dbDoc) return;
+  dbBusy = true; dbDirty = false;
+  try { await dbDoc.set({s:state.s, r:state.r, ts:state.ts, last:state.last}); setSync("ok"); }
+  catch(e){ setSync("err"); }
+  dbBusy = false;
+  if (dbDirty) flushDb();
+}
+function persist(){ state.ts = Date.now(); localSave(); queueDb(); }
+
+async function initDb(){
+  try {
+    const cl = window.claude; if (!cl || !cl.use){ setSync("local"); return; }
+    const [db, user] = await Promise.all([cl.use("db"), cl.use("user")]);
+    if (!db || !user){ setSync("local"); return; }
+    const id = await user.id(); if (!id){ setSync("local"); return; }
+    dbDoc = db.doc("data/users/" + id + "/state");
+    const slow = setTimeout(() => setSync("slow"), 10000);
+    dbDoc.onSnapshot(snap => {
+      clearTimeout(slow);
+      const d = snap.exists ? snap.data() : null;
+      const remoteTs = d ? (d.ts || 0) : 0;
+      if (d && remoteTs > (state.ts || 0)){
+        state = {s:d.s || {}, r:d.r || {}, ts:remoteTs, last:d.last || 0};
+        localSave();
+        if (!touched) view.day = defaultDay();
+        render();
+      } else if ((state.ts || 0) > remoteTs && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites){
+        dbDirty = true; flushDb();
+      }
+      if (!snap.metadata.fromCache) setSync("ok");
+    }, () => { clearTimeout(slow); setSync("err"); });
+  } catch(e){ setSync("local"); }
+}
+
+/* ---------- actions ---------- */
+function mutate(fn){
+  const before = compute(state);
+  fn();
+  state.last = Date.now();
+  persist();
+  const after = compute(state);
+  render();
+  const gain = Math.round(after.overall - before.overall);
+  GORDER.forEach(k => {
+    if (after.lv[k] > before.lv[k]) toast('<b>'+GROUPS[k].n+'</b> עלה לרמה '+after.lv[k]+' · '+titleOf(after.lv[k]), true, "var(--c-"+k+")");
+  });
+  if (after.olv > before.olv) toast('<b>רמה כללית '+after.olv+'</b> · '+titleOf(after.olv), true, "var(--accent)");
+  if (gain > 0 && Object.keys(compute(state).flags).length) {
+    const f = (v) => v.full;
+    const nowFull = after.flags[view.day] && f(after.flags[view.day]) && !(before.flags[view.day] && f(before.flags[view.day]));
+    toast(nowFull ? 'יום הושלם · +'+gain+' נק׳' : '+'+gain+' נק׳');
+  }
+}
+
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "tab"){ tab = b.dataset.tab; window.scrollTo(0,0); render(); return; }
+  if (act === "prev"){ touched = true; view.day = Math.max(1, view.day-1); render(); window.scrollTo(0,0); return; }
+  if (act === "next"){ touched = true; view.day = Math.min(SPAN, view.day+1); tab = "today"; render(); window.scrollTo(0,0); return; }
+  if (act === "go"){ touched = true; view.day = +b.dataset.day; tab = "today"; render(); window.scrollTo(0,0); return; }
+  if (act === "expand"){ expanded = !expanded; render(); return; }
+  if (act === "set"){
+    const day = +b.dataset.day, i = +b.dataset.i, n = +b.dataset.n, key = day+":"+i;
+    mutate(() => {
+      const cur = state.s[key] || 0;
+      const next = cur >= n ? n-1 : n;
+      if (next <= 0) delete state.s[key]; else state.s[key] = next;
+    });
+    return;
+  }
+  if (act === "all"){
+    const day = +b.dataset.day, info = getDay(day);
+    mutate(() => { info.items.forEach((it, i) => { if (!it.label) state.s[day+":"+i] = it.sets; }); });
+    return;
+  }
+  if (act === "rest"){
+    const day = +b.dataset.day;
+    mutate(() => { if (state.r[day]) delete state.r[day]; else state.r[day] = 1; });
+    return;
+  }
+});
+
+/* ---------- tasks + stock / shopping ---------- */
+const HKEY = "home2";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const mkItem = (name, qty, want, unit, cat) => ({id:uid(), name, qty, want, unit, cat, got:false});
+
+let home = null;
+try { const raw = localStorage.getItem(HKEY); if (raw){ const o = JSON.parse(raw); if (o && Array.isArray(o.items)) home = o; } } catch(e){}
+if (!home) home = {
+  seeded:false, ts:0, tasks:[], extras:[],
+  items:[
+    mkItem("שמפו", 2, 2, "", "טואלטיקה"),
+    mkItem("מרכך שיער", 2, 2, "", "טואלטיקה"),
+    mkItem("תחליב רחצה", 2, 2, "", "טואלטיקה"),
+    mkItem("משחת שיניים", 2, 2, "", "טואלטיקה"),
+    mkItem("דאודורנט", 2, 2, "", "טואלטיקה"),
+    mkItem("מקלוני אוזניים", 1, 1, "חבילה", "טואלטיקה"),
+    mkItem("חלב", 1, 1, "", "מקרר"),
+    mkItem("ביצים (תבנית 12)", 1, 1, "תבנית", "מקרר"),
+    mkItem("חמאה", 1, 1, "", "מקרר"),
+    mkItem("שמנת", 1, 1, "", "מקרר"),
+    mkItem("פסטרמה", 1, 1, "חבילה", "מקרר"),
+    mkItem("מרגז", 1, 1, "חבילה", "מקרר"),
+    mkItem("בשר טחון", 1, 1, "ק״ג", "בשר וקפואים"),
+    mkItem("עוף פרוס", 1, 1, "ק״ג", "בשר וקפואים"),
+    mkItem("צ׳יפס קפוא", 1, 1, "", "בשר וקפואים"),
+    mkItem("ארטיק טוויסט", 1, 1, "", "בשר וקפואים"),
+    mkItem("קפה", 1, 1, "", "מזווה"),
+    mkItem("סוכר", 1, 1, "", "מזווה"),
+    mkItem("תמצית וניל", 1, 1, "", "מזווה"),
+    mkItem("מלח", 1, 1, "", "מזווה"),
+    mkItem("קמח פסטה", 1, 1, "", "מזווה"),
+    mkItem("פסטה", 4, 4, "חבילות", "מזווה"),
+    mkItem("אורז", 2, 2, "", "מזווה"),
+    mkItem("פתיתים", 2, 2, "", "מזווה"),
+    mkItem("שמן", 2, 2, "", "מזווה"),
+    mkItem("שמן זית", 2, 2, "", "מזווה"),
+    mkItem("רוטב עגבניות מוטי", 3, 3, "", "מזווה"),
+    mkItem("רכז עגבניות מוטי (שפורפרת)", 2, 2, "", "מזווה"),
+    mkItem("לחמניות", 1, 1, "חבילה", "מזווה"),
+    mkItem("בצל", 3, 3, "", "ירקות"),
+    mkItem("שום", 4, 4, "ראשים", "ירקות"),
+    mkItem("בטטות", 3, 3, "", "ירקות"),
+    mkItem("בירה", 2, 2, "שישיות", "משקאות"),
+    mkItem("ספרינג שתיה מתוקה", 3, 3, "", "משקאות"),
+    mkItem("שוופס שתיה מתוקה", 2, 2, "", "משקאות"),
+    mkItem("שקיות קטנות לפח", 3, 3, "", "ניקיון"),
+    mkItem("שקיות זבל", 1, 1, "", "ניקיון"),
+    mkItem("פרסיל כביסה", 1, 1, "", "ניקיון"),
+    mkItem("מרכך כביסה", 2, 2, "", "ניקיון"),
+    mkItem("מגבונים", 2, 2, "", "ניקיון"),
+    mkItem("נייר סופג", 1, 1, "חבילה", "ניקיון"),
+    mkItem("סבון ידיים", 1, 1, "מארז", "ניקיון"),
+    mkItem("סבון כלים", 2, 2, "", "ניקיון")
+  ]
+};
+
+const needOf = it => Math.max(0, (parseInt(it.want, 10) || 0) - (parseInt(it.qty, 10) || 0));
+function buyCount(){ return home.items.filter(i => needOf(i) > 0 && !i.got).length + home.extras.filter(e => !e.done).length; }
+
+let shopTab = "buy", form = null, stockCat = "all";
+const draft = {t:"", x:""};
+
+/* persistence: local + same per-user sync the workout uses */
+let hDoc = null, hBusy = false, hDirty = false, hTimer = null;
+function homeData(){ return JSON.parse(JSON.stringify({tasks:home.tasks, items:home.items, extras:home.extras, seeded:!!home.seeded, tv:home.tv || 0, money:home.money || null, plan:home.plan || [], fixed:home.fixed || [], days:home.days || {}, pay:home.pay || null, asst:home.asst || null, run:home.run || null, climb:home.climb || null, str:home.str || null, ts:home.ts})); }
+function homeSave(){
+  home.ts = Date.now();
+  try { localStorage.setItem(HKEY, JSON.stringify(home)); } catch(e){}
+  hDirty = true; clearTimeout(hTimer); hTimer = setTimeout(hFlush, 500);
+}
+async function hFlush(){
+  if (hBusy || !hDirty || !hDoc) return;
+  hBusy = true; hDirty = false;
+  try { await hDoc.set(homeData()); } catch(e){}
+  hBusy = false;
+  if (hDirty) hFlush();
+}
+async function initHome(){
+  try {
+    const cl = window.claude; if (!cl || !cl.use) return;
+    const [db, user] = await Promise.all([cl.use("db"), cl.use("user")]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    hDoc = db.doc("data/users/" + id + "/home2");
+    hDoc.onSnapshot(snap => {
+      const d = snap.exists ? snap.data() : null;
+      const rts = d ? (d.ts || 0) : 0;
+      if (d && rts > (home.ts || 0)){
+        home = {tasks:d.tasks || [], items:d.items || [], extras:d.extras || [], seeded:!!d.seeded, tv:d.tv || 0, money:d.money || null, plan:d.plan || [], fixed:d.fixed || [], days:d.days || {}, pay:d.pay || null, asst:d.asst || null, run:d.run || null, climb:d.climb || null, str:d.str || null, ts:rts}; ensureSeed(); ensureMoney(); ensurePlan();
+        try { localStorage.setItem(HKEY, JSON.stringify(home)); } catch(e){}
+        render();
+      } else if ((home.ts || 0) > rts && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites){
+        hDirty = true; hFlush();
+      }
+    }, () => {});
+  } catch(e){}
+}
+function homeMut(fn){ fn(); homeSave(); render(); }
+function refocus(id){ setTimeout(() => { const e = $(id); if (e) e.focus(); }, 0); }
+
+/* ---------- tasks ---------- */
+const DAYN = ["א","ב","ג","ד","ה","ו","ש"], DAYF = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+const KINDS = [["once","מזדמנת"],["daily","יומית"],["weekly","שבועית"],["monthly","חודשית"],["yearly","שנתית"]];
+const KIND_L = {once:"מזדמנת", daily:"יומית", weekly:"שבועית", monthly:"חודשית", yearly:"שנתית"};
+const DEF_AREAS = ["כסף","בית","בריאות","עבודה","משפחה","רכב","בירוקרטיה","פיתוח אישי","תחביב","ספורט","אחר"];
+const pad2 = n => (n < 10 ? "0" : "") + n;
+const ymd = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+const pdate = s => { const p = String(s).split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const diffDays = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+const todayDate = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const weekStart = d => addDays(d, -d.getDay());
+const fmtDate = d => d.toLocaleDateString("he-IL", {day:"numeric", month:"long"});
+const monthLen = (y, m) => new Date(y, m + 1, 0).getDate();
+const kindOf = t => t.kind || "once";
+const areaOf = t => t.area || "אחר";
+const bySched = (a, b) => (a.i.sched ? a.i.sched.getTime() : 9e15) - (b.i.sched ? b.i.sched.getTime() : 9e15);
+
+let tform = null, taskTab = "today", taskArea = "all", dSel = "", wOff = 0, mOff = 0, talk = null;
+
+/* status of one task on day T: done, late, today, soon, week, later, open */
+function taskInfo(t, T){
+  const k = kindOf(t), ts = ymd(T);
+  const R = (status, label, sched, when) => ({status, label, sched:sched || null, when:when || ""});
+  if (k === "once"){
+    const sched = t.due ? pdate(t.due) : null;
+    if (t.done) return R("done", "בוצע", sched);
+    if (!sched) return R("open", "בלי תאריך");
+    const dd = diffDays(T, sched), when = fmtDate(sched);
+    if (dd < 0) return R("late", dd === -1 ? "אתמול" : "לפני " + (-dd) + " ימים", sched, when);
+    if (dd === 0) return R("today", "היום", sched, when);
+    if (dd <= 7) return R("soon", dd === 1 ? "מחר" : "בעוד " + dd + " ימים", sched, when);
+    return R("later", "בעוד " + dd + " ימים", sched, when);
+  }
+  if (k === "daily") return t.last === ts ? R("done", "בוצע היום") : R("today", "היום");
+  if (k === "weekly"){
+    const ws = weekStart(T), has = t.wday != null && t.wday !== "";
+    const sched = has ? addDays(ws, +t.wday) : null, when = has ? "יום " + DAYF[+t.wday] : "מתישהו בשבוע";
+    if (t.last && t.last >= ymd(ws)) return R("done", "בוצע השבוע", sched, when);
+    if (!has) return R("week", "השבוע", null, when);
+    const dd = diffDays(T, sched);
+    if (dd < 0) return R("late", "היה ביום " + DAYF[+t.wday], sched, when);
+    if (dd === 0) return R("today", "היום", sched, when);
+    return R("soon", dd === 1 ? "מחר" : "ביום " + DAYF[+t.wday], sched, when);
+  }
+  if (k === "monthly"){
+    const y = T.getFullYear(), m = T.getMonth(), lm = monthLen(y, m), md = parseInt(t.mday, 10) || 0;
+    const sched = md ? new Date(y, m, Math.min(md, lm)) : null;
+    const when = !md ? "מתישהו בחודש" : (md >= 31 ? "סוף החודש" : "ב־" + md + " בחודש");
+    if (t.last && t.last >= ymd(new Date(y, m, 1))) return R("done", "בוצע החודש", sched, when);
+    if (!sched){ const left = lm - T.getDate(); return left <= 5 ? R("soon", "נשארו " + (left + 1) + " ימים בחודש", null, when) : R("later", "החודש", null, when); }
+    const dd = diffDays(T, sched);
+    if (dd < 0) return R("late", "היה " + when, sched, when);
+    if (dd === 0) return R("today", "היום", sched, when);
+    if (dd <= 7) return R("soon", dd === 1 ? "מחר" : "בעוד " + dd + " ימים", sched, when);
+    return R("later", "בעוד " + dd + " ימים", sched, when);
+  }
+  /* yearly: find the nearest occurrence that is not done yet */
+  const mo = +t.ym, dy = +t.yd, lead = t.lead == null ? 14 : +t.lead;
+  if (!mo || !dy) return R("later", "");
+  for (let y = T.getFullYear() - 1; y <= T.getFullYear() + 1; y++){
+    const occ = new Date(y, mo - 1, Math.min(dy, monthLen(y, mo - 1)));
+    if (t.last && t.last >= ymd(addDays(occ, -lead))) continue;
+    const dd = diffDays(T, occ), when = fmtDate(occ);
+    if (dd < -30) continue;
+    if (dd < 0) return R("late", "היה לפני " + (-dd) + " ימים", occ, when);
+    if (dd === 0) return R("today", "היום", occ, when);
+    if (dd <= lead) return R("soon", dd === 1 ? "מחר" : "בעוד " + dd + " ימים", occ, when);
+    return R("later", "בעוד " + dd + " ימים", occ, when);
+  }
+  return R("later", "");
+}
+function taskDone(t, inf, T){
+  const k = kindOf(t);
+  if (k === "once") return !!t.done;
+  if (k === "yearly") return t.last === ymd(T);
+  return inf.status === "done";
+}
+function toggleTask(t){
+  const T = todayDate(), ts = ymd(T), k = kindOf(t);
+  if (k === "once"){ t.done = !t.done; t.doneAt = t.done ? ts : ""; return; }
+  if (taskDone(t, taskInfo(t, T), T)){
+    t.last = "";
+    if (k === "daily") t.hist = (t.hist || []).filter(x => x !== ts);
+  } else {
+    t.last = ts;
+    if (k === "daily"){ const h = t.hist || []; if (h.indexOf(ts) < 0) h.push(ts); t.hist = h.slice(-120); }
+  }
+}
+function taskBadge(){
+  const T = todayDate();
+  return home.tasks.filter(t => { const s = taskInfo(t, T).status; return s === "late" || s === "today"; }).length;
+}
+function ensureSeed(){
+  if ((home.tv || 0) >= 2) return;
+  const mk = o => Object.assign({id:uid(), done:false, last:"", hist:[]}, o);
+  if (!home.tv){
+    home.tasks.push(
+      mk({text:"לקחת ויטמינים", kind:"daily", area:"בריאות"}),
+      mk({text:"לקחת קריאטין", kind:"daily", area:"בריאות"}),
+      mk({text:"סקירה שבועית עם ליבי", kind:"weekly", wday:5, area:"משפחה"}),
+      mk({text:"חישוב תקציב חודשי", kind:"monthly", mday:10, area:"כסף"})
+    );
+  } else {
+    /* version 1 seeded three tasks: fix their wording only if untouched, and add creatine */
+    home.tasks.forEach(t => {
+      if (t.text === "סקירה שבועית עם בת הזוג") t.text = "סקירה שבועית עם ליבי";
+      if (t.text === "חלוקת תקציב לכל נושא אחרי כניסת המשכורת") t.text = "חישוב תקציב חודשי";
+    });
+    if (!home.tasks.some(t => t.text === "לקחת קריאטין")) home.tasks.push(mk({text:"לקחת קריאטין", kind:"daily", area:"בריאות"}));
+  }
+  home.tv = 2;
+}
+ensureSeed();
+
+/* ---------- tasks: rows and bars ---------- */
+function seedBanner(){
+  return home.seeded ? '<div class="card banner"><span>הפריטים כאן הם דוגמאות. מחק אותם והוסף את שלך.</span><button class="ghost" data-act="seed-ok">הבנתי</button></div>' : "";
+}
+function trow(t, inf, T, o){
+  o = o || {};
+  const k = kindOf(t), done = taskDone(t, inf, T);
+  let pills = "";
+  if (!done){
+    if (inf.status === "late") pills = '<span class="pill out">' + esc(inf.label) + '</span>';
+    else if (inf.status === "today" && k !== "daily") pills = '<span class="pill warn">היום</span>';
+    else if (inf.status === "soon" || (o.showAll && inf.label && inf.status !== "open")) pills = '<span class="pill">' + esc(inf.label) + '</span>';
+  }
+  const extra = k === "yearly" ? ' · ' + (t.lead == null ? 14 : t.lead) + ' ימים מראש' : "";
+  return '<div class="row' + (done ? ' done' : '') + '"><button class="chk' + (done ? ' on' : '') + '" data-act="tk-toggle" data-id="' + t.id + '" aria-pressed="' + done + '" aria-label="סמן כבוצע: ' + esc(t.text) + '">' + (done ? '✓' : '') + '</button>' +
+    '<div class="main"><button class="nm" data-act="tk-edit" data-id="' + t.id + '">' + esc(t.text) + '</button>' +
+    '<div class="meta">' + pills + '<span>' + KIND_L[k] + (inf.when ? ' · ' + esc(inf.when) : '') + esc(extra) + '</span><span>' + esc(areaOf(t)) + '</span></div></div></div>';
+}
+function workoutRow(){
+  const done = !!(state.last && ymd(new Date(state.last)) === ymd(todayDate()));
+  return '<div class="row' + (done ? ' done' : '') + '"><button class="chk' + (done ? ' on' : '') + '" data-act="app" data-app="workout" aria-label="פתח את האימון">' + (done ? '✓' : '') + '</button>' +
+    '<div class="main"><button class="nm" data-act="app" data-app="workout">אימון היום</button><div class="meta"><span>יומית · לפי האימון באפליקציה</span><span>בריאות</span></div></div></div>';
+}
+const inArea = t => taskArea === "all" || areaOf(t) === taskArea;
+function areaBar(){
+  const areas = [...new Set(home.tasks.map(areaOf))];
+  if (areas.length < 2) return "";
+  if (taskArea !== "all" && areas.indexOf(taskArea) < 0) taskArea = "all";
+  const T = todayDate();
+  const hot = a => home.tasks.filter(t => areaOf(t) === a && ["late","today"].indexOf(taskInfo(t, T).status) >= 0).length;
+  const chip = (k, label, n, m) => '<button class="catchip" data-act="tarea" data-cat="' + esc(k) + '"' + (taskArea === k ? ' aria-current="true"' : '') + '>' + esc(label) + ' <span class="cnt">' + n + '</span>' + (m ? '<span class="badge-n" aria-label="דחוף">' + m + '</span>' : '') + '</button>';
+  let h = '<div class="catbar" id="catbar" aria-label="נושאים">' + chip("all", "הכול", home.tasks.length, hot("__none__") || home.tasks.filter(t => ["late","today"].indexOf(taskInfo(t, T).status) >= 0).length);
+  areas.forEach(a => { h += chip(a, a, home.tasks.filter(t => areaOf(t) === a).length, hot(a)); });
+  return h + '</div>';
+}
+function setTasksView(h){
+  const old = document.getElementById("catbar"), sl = old ? old.scrollLeft : 0;
+  $("view").innerHTML = h;
+  const nb = document.getElementById("catbar"); if (nb) nb.scrollLeft = sl;
+}
+const sec = (title, rows) => rows ? '<div class="label">' + title + '</div>' + rows : "";
+const rowsOf = (list, T, o) => list.map(x => trow(x.t, x.i, T, o)).join("");
+
+/* ---------- tasks: views ---------- */
+function viewToday(T){
+  const ts = ymd(T), restDay = T.getDay() >= 5;
+  const items = home.tasks.filter(inArea).map(t => ({t, i:taskInfo(t, T)}));
+  const nd = x => kindOf(x.t) !== "daily";
+  const late = items.filter(x => x.i.status === "late");
+  const now = items.filter(x => x.i.status === "today" && nd(x));
+  const habits = items.filter(x => kindOf(x.t) === "daily");
+  const ahead = items.filter(x => x.i.status === "soon" && kindOf(x.t) === "yearly").sort(bySched);
+  const doneL = items.filter(x => nd(x) && (kindOf(x.t) === "once" ? x.t.doneAt === ts : x.t.last === ts));
+  const showWo = taskArea === "all" || taskArea === "בריאות";
+  const woDone = !!(state.last && ymd(new Date(state.last)) === ts);
+  const hDone = habits.filter(x => taskDone(x.t, x.i, T)).length + (showWo && woDone ? 1 : 0), hAll = habits.length + (showWo ? 1 : 0);
+  let h = '<div class="card"><h2>מה על הלוח?</h2><p class="muted" style="margin:6px 0 12px">דבר או כתוב חופשי. Claude מפרק למשימות ומשבץ אותן בלוז.</p>' +
+    '<button class="cta" data-act="talk-open">דבר חופשי</button>' +
+    '<div class="links"><button class="link" data-act="tk-new" data-kind="once" data-due="' + ts + '">+ משימה מפורטת</button></div></div>' + todayPlanHtml(ts);
+  h += areaBar();
+  h += sec("באיחור", rowsOf(late, T));
+  h += sec("להיום", rowsOf(now, T));
+  if (hAll) h += '<div class="label">הרגלים יומיים · ' + hDone + '/' + hAll + '</div>' + (showWo ? workoutRow() : "") + rowsOf(habits, T);
+  h += sec("תזכורות מראש", rowsOf(ahead, T));
+  h += sec("הושלמו היום (" + doneL.length + ")", doneL.length ? rowsOf(doneL, T) : "");
+  if (!late.length && !now.length && !ahead.length && !hAll) h += '<div class="empty">אין מה לעשות כרגע.</div>';
+  else if (!late.length && !now.length && !ahead.length) h += '<div class="empty">אין משימות פתוחות להיום. נשארו רק ההרגלים.</div>';
+  return h;
+}
+function viewWeek(T){
+  const ws = weekStart(T), we = addDays(ws, 6), ts = ymd(T);
+  const all = home.tasks.map(t => ({t, i:taskInfo(t, T)}));
+  const weeklies = all.filter(x => kindOf(x.t) === "weekly").sort((a, b) => (a.t.wday == null || a.t.wday === "" ? 9 : +a.t.wday) - (b.t.wday == null || b.t.wday === "" ? 9 : +b.t.wday));
+  const wdone = weeklies.filter(x => x.i.status === "done").length, pc = weeklies.length ? Math.round(wdone / weeklies.length * 100) : 0;
+  let h = '<div class="card"><div class="head"><div><h2>סקירה שבועית</h2><div class="muted">מה שחוזר כל שבוע</div></div><button class="ghost" data-act="tk-new" data-kind="weekly">+ שבועית</button></div>' +
+    '<div class="bar"><i style="width:' + pc + '%"></i></div><div class="prog"><span>' + wdone + ' מתוך ' + weeklies.length + ' משימות שבועיות</span><span>' + pc + '%</span></div></div>';
+  h += '<div class="label">משימות שבועיות</div>';
+  h += weeklies.length ? rowsOf(weeklies, T) : '<div class="empty">אין משימות שבועיות. הוסף אחת עם "+ שבועית".</div>';
+  h += weekHabits(ws, T);
+  for (let i = 0; i < 7; i++){
+    const d = addDays(ws, i);
+    const day = all.filter(x => ["once","monthly","yearly"].indexOf(kindOf(x.t)) >= 0 && x.i.sched && diffDays(d, x.i.sched) === 0);
+    if (!day.length) continue;
+    h += '<div class="label">יום ' + DAYF[i] + ' · ' + d.getDate() + (i >= 5 ? ' · מנוחה' : '') + (ymd(d) === ts ? ' · היום' : '') + '</div>' + rowsOf(day, T);
+  }
+  return h;
+}
+function viewMonth(T){
+  const y = T.getFullYear(), m = T.getMonth();
+  const all = home.tasks.map(t => ({t, i:taskInfo(t, T)}));
+  const inMonth = x => x.i.sched && x.i.sched.getFullYear() === y && x.i.sched.getMonth() === m;
+  const monthly = all.filter(x => kindOf(x.t) === "monthly").sort(bySched);
+  const once = all.filter(x => kindOf(x.t) === "once" && inMonth(x)).sort(bySched);
+  const yearly = all.filter(x => kindOf(x.t) === "yearly" && inMonth(x)).sort(bySched);
+  const md = monthly.filter(x => x.i.status === "done").length, pc = monthly.length ? Math.round(md / monthly.length * 100) : 0;
+  let h = '<div class="card"><div class="head"><div><h2>משימות חודשיות</h2><div class="muted">מה שחוזר כל חודש</div></div><button class="ghost" data-act="tk-new" data-kind="monthly">+ חודשית</button></div>' +
+    '<div class="bar"><i style="width:' + pc + '%"></i></div><div class="prog"><span>' + md + ' מתוך ' + monthly.length + ' בוצעו</span><span>' + pc + '%</span></div></div>';
+  h += '<div class="label">חודשיות</div>' + (monthly.length ? rowsOf(monthly, T, {showAll:true}) : '<div class="empty">אין משימות חודשיות. הוסף אחת עם "+ חודשית".</div>');
+  h += sec("מזדמנות עם תאריך החודש", rowsOf(once, T));
+  h += sec("שנתיות החודש", rowsOf(yearly, T));
+  return h;
+}
+function viewYear(T){
+  const list = home.tasks.map(t => ({t, i:taskInfo(t, T)})).filter(x => kindOf(x.t) === "yearly").sort(bySched);
+  let h = '<div class="card"><div class="head"><div><h2>תאריכים שנתיים</h2><div class="muted">' + list.length + ' משימות</div></div><button class="ghost" data-act="tk-new" data-kind="yearly">+ שנתית</button></div></div>';
+  h += list.length ? rowsOf(list, T, {showAll:true}) : '<div class="empty">אין עדיין משימות שנתיות, כמו ביטוח, טסט או יום הולדת.</div>';
+  return h;
+}
+function viewOnce(T){
+  const items = home.tasks.filter(t => kindOf(t) === "once").filter(inArea).map(t => ({t, i:taskInfo(t, T)}));
+  const open = items.filter(x => x.i.status === "open");
+  const dated = items.filter(x => ["late","today","soon","later"].indexOf(x.i.status) >= 0).sort(bySched);
+  const done = items.filter(x => x.t.done);
+  let h = '<div class="card"><h2>מזדמנות</h2><div class="muted">' + (open.length + dated.length) + ' פתוחות</div>' +
+    '<form class="addrow" data-form="quick"><input id="t-new" data-f="t" type="text" autocomplete="off" enterkeyhint="done" placeholder="משימה מזדמנת, בלי תאריך" aria-label="משימה מזדמנת" value="' + esc(draft.t) + '"><button class="cta" type="submit">הוסף</button></form>' +
+    '<div class="links"><button class="link" data-act="tk-new" data-kind="once">+ משימה מפורטת</button><button class="link" data-act="talk-open">דבר חופשי</button></div></div>';
+  h += areaBar();
+  h += sec("בלי תאריך (" + open.length + ")", rowsOf(open, T));
+  h += sec("עם תאריך (" + dated.length + ")", rowsOf(dated, T, {showAll:true}));
+  if (done.length) h += '<div class="label split"><span>הושלמו (' + done.length + ')</span><button class="link" data-act="tk-clear">נקה שבוצעו</button></div>' + rowsOf(done, T);
+  if (!items.length) h += '<div class="empty">אין משימות מזדמנות. כתוב אחת למעלה והיא תופיע כאן.</div>';
+  return h;
+}
+function viewAll(T){
+  const items = home.tasks.filter(inArea).map(t => ({t, i:taskInfo(t, T)}));
+  let h = '<div class="card head"><div><h2>כל המשימות</h2><div class="muted">' + items.length + ' משימות</div></div><button class="ghost" data-act="tk-new" data-kind="once">+ משימה</button></div>' + areaBar();
+  KINDS.forEach(([k, l]) => {
+    let g = items.filter(x => kindOf(x.t) === k);
+    if (k === "once") g = g.filter(x => !x.t.done).concat(g.filter(x => x.t.done));
+    if (!g.length) return;
+    h += '<div class="label' + (k === "once" ? ' split' : '') + '"><span>' + l + ' (' + g.length + ')</span>' + (k === "once" && g.some(x => x.t.done) ? '<button class="link" data-act="tk-clear">נקה שבוצעו</button>' : '') + '</div>' + rowsOf(g, T, {showAll:true});
+  });
+  if (!items.length) h += '<div class="empty">אין משימות בנושא הזה.</div>';
+  return h;
+}
+/* ---------- tasks: navigation to other days, weeks and months ---------- */
+function occursOn(t, d){
+  const k = kindOf(t);
+  if (k === "once") return t.due === ymd(d);
+  if (k === "daily") return true;
+  if (k === "weekly") return t.wday != null && t.wday !== "" && d.getDay() === +t.wday;
+  if (k === "monthly"){ const md = parseInt(t.mday, 10) || 0; return !!md && d.getDate() === Math.min(md, monthLen(d.getFullYear(), d.getMonth())); }
+  return +t.ym === d.getMonth() + 1 && d.getDate() === Math.min(+t.yd, monthLen(d.getFullYear(), d.getMonth()));
+}
+function whenOf(t){
+  const k = kindOf(t);
+  if (k === "weekly") return (t.wday == null || t.wday === "") ? "מתישהו בשבוע" : "יום " + DAYF[+t.wday];
+  if (k === "monthly"){ const md = parseInt(t.mday, 10) || 0; return !md ? "מתישהו בחודש" : (md >= 31 ? "סוף החודש" : "ב־" + md + " בחודש"); }
+  return "";
+}
+function toggleDailyOn(t, ds){
+  const h = t.hist || [], i = h.indexOf(ds);
+  if (i >= 0){ h.splice(i, 1); if (t.last === ds) t.last = ""; }
+  else { h.push(ds); h.sort(); if (!t.last || t.last < ds) t.last = ds; }
+  t.hist = h.slice(-120);
+}
+/* a row for a task on a given date; only once-tasks and daily habits can be ticked off from here */
+function arow(t, d, T, o){
+  o = o || {};
+  const k = kindOf(t), ds = ymd(d);
+  let done = false, act = "", dis = false;
+  if (k === "once"){ done = !!t.done; act = 'data-act="tk-toggle"'; }
+  else if (k === "daily"){ done = (t.hist || []).indexOf(ds) >= 0 || (ds === ymd(T) && t.last === ds); if (d > T) dis = true; else act = 'data-act="tk-dday" data-date="' + ds + '"'; }
+  else dis = true;
+  const chk = dis ? '<div class="chk dis" aria-hidden="true"></div>' : '<button class="chk' + (done ? ' on' : '') + '" ' + act + ' data-id="' + t.id + '" aria-pressed="' + done + '" aria-label="סמן כבוצע: ' + esc(t.text) + '">' + (done ? '✓' : '') + '</button>';
+  return '<div class="row' + (done ? ' done' : '') + '">' + chk + '<div class="main"><button class="nm" data-act="tk-edit" data-id="' + t.id + '">' + esc(t.text) + '</button>' +
+    '<div class="meta"><span>' + KIND_L[k] + (o.showDate ? ' · ' + fmtDate(d) : '') + '</span><span>' + esc(areaOf(t)) + '</span></div></div></div>';
+}
+function rrow(t){
+  return '<div class="row"><div class="chk dis" aria-hidden="true"></div><div class="main"><button class="nm" data-act="tk-edit" data-id="' + t.id + '">' + esc(t.text) + '</button>' +
+    '<div class="meta"><span>' + KIND_L[kindOf(t)] + ' · ' + esc(whenOf(t)) + '</span><span>' + esc(areaOf(t)) + '</span></div></div></div>';
+}
+function weekHabits(ws, T){
+  const ts = ymd(T), habits = home.tasks.filter(t => kindOf(t) === "daily");
+  if (!habits.length) return "";
+  let h = '<div class="label">הרגלים</div>';
+  habits.forEach(t => {
+    const hist = t.hist || []; let dots = "";
+    for (let i = 0; i < 7; i++){
+      const d = addDays(ws, i), s = ymd(d);
+      dots += '<span class="wd' + (hist.indexOf(s) >= 0 ? ' on' : '') + (s === ts ? ' today' : '') + (d > T ? ' fut' : '') + '">' + DAYN[i] + '</span>';
+    }
+    h += '<div class="row"><div class="main"><div class="nm">' + esc(t.text) + '</div><div class="meta"><span>' + esc(areaOf(t)) + '</span></div></div><div class="wk7">' + dots + '</div></div>';
+  });
+  return h;
+}
+function navRow(label, sub){
+  return '<div class="daybar"><button class="ghost" data-act="tnav" data-d="-1" aria-label="הקודם">→ הקודם</button><div class="mid"><div class="num sm">' + label + '</div><small>' + sub + '</small></div><button class="ghost" data-act="tnav" data-d="1" aria-label="הבא">הבא ←</button></div>';
+}
+const resetBtn = (txt) => '<button class="link" data-act="tnav-reset">' + txt + '</button>';
+function dayNav(T, d){
+  const dd = diffDays(T, d), full = d.toLocaleDateString("he-IL", {weekday:"long", day:"numeric", month:"long"});
+  const lab = dd === 0 ? "היום" : dd === 1 ? "מחר" : dd === -1 ? "אתמול" : full;
+  const sub = Math.abs(dd) <= 1 ? full : (dd > 0 ? "בעוד " + dd + " ימים" : "לפני " + (-dd) + " ימים");
+  return '<div class="card">' + navRow(lab, sub) + '<div class="addrow"><input id="d-jump" type="date" aria-label="קפוץ לתאריך" value="' + ymd(d) + '">' + (dd !== 0 ? '<button class="ghost" data-act="tnav-reset">היום</button>' : '') + '</div></div>';
+}
+function weekNav(T){
+  const ws = addDays(weekStart(T), 7 * wOff), range = fmtDate(ws) + " – " + fmtDate(addDays(ws, 6));
+  const lab = wOff === 0 ? "השבוע" : wOff === 1 ? "השבוע הבא" : wOff === -1 ? "השבוע שעבר" : range;
+  const sub = (wOff >= -1 && wOff <= 1) ? range : (wOff > 0 ? "בעוד " + wOff + " שבועות" : "לפני " + (-wOff) + " שבועות");
+  return '<div class="card">' + navRow(lab, sub) + (wOff !== 0 ? resetBtn("חזרה לשבוע הנוכחי") : "") + '</div>';
+}
+function monthNav(T){
+  const ms = new Date(T.getFullYear(), T.getMonth() + mOff, 1);
+  const lab = ms.toLocaleDateString("he-IL", {month:"long", year:"numeric"});
+  const sub = mOff === 0 ? "החודש הנוכחי" : mOff === 1 ? "החודש הבא" : mOff === -1 ? "החודש שעבר" : (mOff > 0 ? "בעוד " + mOff + " חודשים" : "לפני " + (-mOff) + " חודשים");
+  return '<div class="card">' + navRow(lab, sub) + (mOff !== 0 ? resetBtn("חזרה לחודש הנוכחי") : "") + '</div>';
+}
+function viewDay(T, d){
+  const ds = ymd(d), items = home.tasks.filter(t => occursOn(t, d));
+  const habits = items.filter(t => kindOf(t) === "daily"), rest = items.filter(t => kindOf(t) !== "daily");
+  let h = '<div class="card head"><div><h2>' + (d.getDay() >= 5 ? 'יום מנוחה' : 'יום עבודה') + '</h2><div class="muted">' + items.length + ' משימות מתוכננות</div></div>' +
+    '<button class="ghost" data-act="tk-new" data-kind="once" data-due="' + ds + '">+ משימה ליום הזה</button></div>';
+  h += sec("מתוכנן ליום הזה", rest.map(t => arow(t, d, T)).join(""));
+  h += sec("הרגלים יומיים", habits.map(t => arow(t, d, T)).join(""));
+  if (!items.length) h += '<div class="empty">אין משימות מתוכננות ליום הזה.</div>';
+  if (rest.some(t => kindOf(t) !== "once")) h += '<div class="muted" style="padding:0 4px;font-size:13px">משימות שבועיות, חודשיות ושנתיות מסומנות כבוצעו רק מהמסך של היום.</div>';
+  return h;
+}
+function viewWeekOther(T){
+  const ws = addDays(weekStart(T), 7 * wOff);
+  const weeklies = home.tasks.filter(t => kindOf(t) === "weekly").sort((a, b) => (a.wday == null || a.wday === "" ? 9 : +a.wday) - (b.wday == null || b.wday === "" ? 9 : +b.wday));
+  let h = '<div class="label">משימות שבועיות</div>' + (weeklies.length ? weeklies.map(rrow).join("") : '<div class="empty">אין משימות שבועיות.</div>');
+  h += weekHabits(ws, T);
+  for (let i = 0; i < 7; i++){
+    const d = addDays(ws, i), day = home.tasks.filter(t => ["once","monthly","yearly"].indexOf(kindOf(t)) >= 0 && occursOn(t, d));
+    if (!day.length) continue;
+    h += '<div class="label">יום ' + DAYF[i] + ' · ' + d.getDate() + (i >= 5 ? ' · מנוחה' : '') + '</div>' + day.map(t => arow(t, d, T)).join("");
+  }
+  h += '<button class="cta alt" data-act="tk-new" data-kind="once" data-due="' + ymd(ws) + '">+ משימה לשבוע הזה</button>';
+  return h;
+}
+function viewMonthOther(T){
+  const ms = new Date(T.getFullYear(), T.getMonth() + mOff, 1), n = monthLen(ms.getFullYear(), ms.getMonth());
+  const monthly = home.tasks.filter(t => kindOf(t) === "monthly").sort((a, b) => (parseInt(a.mday, 10) || 99) - (parseInt(b.mday, 10) || 99));
+  let h = '<div class="label">חודשיות</div>' + (monthly.length ? monthly.map(rrow).join("") : '<div class="empty">אין משימות חודשיות.</div>');
+  let dated = "";
+  for (let i = 1; i <= n; i++){
+    const d = new Date(ms.getFullYear(), ms.getMonth(), i);
+    home.tasks.forEach(t => { if (["once","yearly"].indexOf(kindOf(t)) >= 0 && occursOn(t, d)) dated += arow(t, d, T, {showDate:true}); });
+  }
+  h += sec("מזדמנות ושנתיות עם תאריך", dated);
+  h += '<button class="cta alt" data-act="tk-new" data-kind="once" data-due="' + ymd(ms) + '">+ משימה לחודש הזה</button>';
+  return h;
+}
+function renderTasks(){
+  const T = todayDate();
+  let h = (tform ? taskFormHtml() : "") + (talk ? talkHtml() : "");
+  if (taskTab === "today"){
+    const d = dSel ? pdate(dSel) : T;
+    h += dayNav(T, d) + (ymd(d) === ymd(T) ? viewToday(T) : viewDay(T, d));
+  } else if (taskTab === "plan") h += viewPlan(T);
+  else if (taskTab === "week") h += weekNav(T) + (wOff === 0 ? viewWeek(T) : viewWeekOther(T));
+  else if (taskTab === "month") h += monthNav(T) + (mOff === 0 ? viewMonth(T) : viewMonthOther(T));
+  else if (taskTab === "year") h += viewYear(T);
+  else if (taskTab === "once") h += viewOnce(T);
+  else h += viewAll(T);
+  setTasksView(h);
+}
+
+/* ---------- tasks: form ---------- */
+function newForm(kind){ return {id:null, text:"", kind:kind || "once", due:"", wday:"", mday:"", eom:false, ydate:"", lead:"14", area:"", dur:"", steps:"", at:"", confirmDel:false}; }
+function formFromTask(t){
+  const k = kindOf(t), md = parseInt(t.mday, 10) || 0;
+  return {id:t.id, text:t.text, kind:k, due:t.due || "", wday:(t.wday == null ? "" : String(t.wday)), mday:(md && md < 31 ? String(md) : ""), eom:md >= 31,
+    ydate:(k === "yearly" && t.ym ? new Date().getFullYear() + "-" + pad2(t.ym) + "-" + pad2(t.yd) : ""), lead:String(t.lead == null ? 14 : t.lead), area:t.area || "", dur:t.dur ? String(t.dur) : "", steps:(t.steps || []).map(s => s.t + ", " + s.m + ", " + s.w).join("\n"), at:t.at || "", confirmDel:false};
+}
+function gfld(k, label, val, o){
+  o = o || {};
+  return '<div class="fld' + (o.full ? ' full' : '') + '"><label for="g-' + k + '">' + label + '</label><input id="g-' + k + '" data-f="g.' + k + '" type="' + (o.type || "text") + '"' + (o.num ? ' inputmode="numeric" pattern="[0-9]*"' : '') + (o.list ? ' list="' + o.list + '"' : '') + ' autocomplete="off" value="' + esc(val) + '"></div>';
+}
+const gchip = (act, attr, label, on) => '<button type="button" class="catchip" data-act="' + act + '" ' + attr + (on ? ' aria-current="true"' : '') + '>' + label + '</button>';
+function taskFormHtml(){
+  const f = tform, k = f.kind;
+  const areas = [...new Set(DEF_AREAS.concat(home.tasks.map(areaOf)))];
+  let h = '<form class="card form" data-form="tform"><h2 class="full">' + (f.id ? 'עריכת משימה' : f.prop != null ? 'עריכת הצעה' : 'משימה חדשה') + '</h2>' + gfld("text", "מה צריך לעשות", f.text, {full:true});
+  h += '<div class="fld full"><label>סוג</label><div class="kinds">' + KINDS.map(([v, l]) => gchip("g-kind", 'data-k="' + v + '"', l, k === v)).join("") + '</div></div>';
+  if (k === "once") h += gfld("due", "תאריך יעד (לא חובה)", f.due, {type:"date", full:true});
+  if (k === "weekly"){
+    h += '<div class="fld full"><label>באיזה יום</label><div class="kinds">' + gchip("g-wday", 'data-w=""', "מתישהו בשבוע", f.wday === "") +
+      DAYN.map((n, i) => gchip("g-wday", 'data-w="' + i + '"', "יום " + n, f.wday === String(i))).join("") + '</div></div>';
+  }
+  if (k === "monthly"){
+    h += gfld("mday", "יום בחודש (ריק = מתישהו בחודש)", f.mday, {num:true}) +
+      '<div class="fld"><label>או</label><div class="kinds">' + gchip("g-eom", "", "סוף החודש", f.eom) + '</div></div>';
+  }
+  if (k === "yearly"){
+    h += gfld("ydate", "התאריך בשנה", f.ydate, {type:"date", full:true}) + gfld("lead", "להציג כמה ימים לפני", f.lead, {num:true}) +
+      '<div class="fld"><label>מהיר</label><div class="kinds">' + ["14", "21", "30"].map(v => gchip("g-lead", 'data-v="' + v + '"', v, f.lead === v)).join("") + '</div></div>';
+  }
+  h += gfld("dur", "משך בדקות, לשיבוץ בלוז (לא חובה)", f.dur, {full:true, num:true}) +
+    '<div class="fld full"><label for="g-steps">שלבים עם המתנה (לא חובה). שורה לכל שלב: שם, דקות, המתנה אחריו בדקות</label><textarea id="g-steps" data-f="g.steps" rows="3" style="min-height:84px" placeholder="להפעיל כביסה, 5, 60&#10;לתלות כביסה, 10, 0">' + esc(f.steps) + '</textarea></div>';
+  h += gfld("area", "נושא", f.area, {full:true, list:"areas"}) + '<datalist id="areas">' + areas.map(a => '<option value="' + esc(a) + '">').join("") + '</datalist>';
+  h += '<div class="btns"><button class="cta" type="submit">שמור</button><button class="cta alt" type="button" data-act="g-cancel">ביטול</button>' +
+    (f.id ? '<button class="cta bad" type="button" data-act="g-del">' + (f.confirmDel ? 'בטוח? לחץ שוב למחיקה' : 'מחק') + '</button>' : '') + '</div></form>';
+  return h;
+}
+function saveTask(){
+  const f = tform; if (!f) return;
+  const text = String(f.text || "").trim();
+  if (!text){ toast("צריך לכתוב מה לעשות"); return; }
+  const rec = {text, kind:f.kind, area:String(f.area || "").trim() || "אחר"};
+  const du = parseInt(f.dur, 10);
+  const sts = String(f.steps || "").split("\n").map(l => l.split(/[,،]/).map(x => x.trim())).filter(a => a[0]).map(a => ({t:a[0], m:Math.max(1, parseInt(a[1], 10) || 5), w:Math.max(0, parseInt(a[2], 10) || 0)})).slice(0, 6);
+  rec.steps = sts.length ? sts : null;
+  rec.dur = du > 0 ? Math.min(480, du) : (sts.length ? sts.reduce((a, s) => a + s.m, 0) : null);
+  if (f.at) rec.at = f.at;
+  if (f.kind === "once") rec.due = f.due || null;
+  if (f.kind === "weekly") rec.wday = f.wday === "" ? null : +f.wday;
+  if (f.kind === "monthly"){ const n = parseInt(f.mday, 10); rec.mday = f.eom ? 31 : (n >= 1 && n <= 31 ? n : 0); }
+  if (f.kind === "yearly"){
+    if (!f.ydate){ toast("צריך לבחור תאריך בשנה"); return; }
+    const p = pdate(f.ydate); rec.ym = p.getMonth() + 1; rec.yd = p.getDate();
+    const l = parseInt(f.lead, 10); rec.lead = isNaN(l) ? 14 : Math.max(0, l);
+  }
+  if (f.prop != null && talk && talk.props){ talk.props[f.prop] = Object.assign({}, rec, {on:true}); tform = null; render(); return; }
+  homeMut(() => {
+    if (f.id){ const t = home.tasks.find(x => x.id === f.id); if (t) Object.assign(t, rec); }
+    else home.tasks.unshift(Object.assign({id:uid(), done:false, last:"", hist:[]}, rec));
+    tform = null;
+  });
+}
+function addQuick(){
+  const el = $("t-new"), t = (el ? el.value : draft.t).trim();
+  if (!t) return;
+  draft.t = "";
+  const due = taskTab === "today" ? ymd(todayDate()) : null;
+  homeMut(() => home.tasks.unshift({id:uid(), text:t, kind:"once", due, area:"אחר", done:false, last:"", hist:[]}));
+  refocus("t-new");
+}
+
+/* ---------- tasks: free talk (Claude splits dictated text into tasks) ---------- */
+const ERR_COPY = {
+  not_granted:"לא אושר שימוש ב־Claude בדף הזה. אפשר לאשר מתפריט ההרשאות של הדף.",
+  rate_limited:"יותר מדי בקשות. נסה שוב בעוד רגע.",
+  session_expired:"צריך להתחבר מחדש ל־Claude.",
+  sampling_disabled:"פירוק אוטומטי לא זמין בחשבון הזה.",
+  capability_disabled:"פירוק אוטומטי לא זמין כאן.",
+  invalid_json:"לא הצלחתי להבין מהטקסט. נסה לנסח אחרת.",
+  empty_completion:"לא הצלחתי להבין מהטקסט. נסה לנסח אחרת.",
+  refused:"לא הצלחתי להבין מהטקסט. נסה לנסח אחרת."
+};
+function buildPrompt(text){
+  const T = todayDate();
+  const areas = [...new Set(DEF_AREAS.concat(home.tasks.map(areaOf)))].join(", ");
+  const existing = home.tasks.map(t => t.text).slice(0, 80).join(" | ");
+  return "אתה עוזר לארגון משימות בעברית. המשתמש הכתיב או כתב טקסט חופשי. פרק אותו למשימות נפרדות.\n\n" +
+    "היום: יום " + DAYF[T.getDay()] + ", " + ymd(T) + ". השבוע מתחיל ביום ראשון (wday: 0=ראשון, 1=שני, 2=שלישי, 3=רביעי, 4=חמישי, 5=שישי, 6=שבת). ראשון עד חמישי ימי עבודה, שישי ושבת ימי מנוחה.\n" +
+    "נושאים קיימים: " + areas + ". השתמש בנושא קיים כשהוא מתאים, אחרת \"אחר\", ורק אם ברור שחסר נושא, כתוב נושא חדש בן מילה או שתיים.\n" +
+    "משימות שכבר קיימות (אל תוסיף כפילויות): " + (existing || "אין") + "\n\n" +
+    "סוגי משימות (kind):\n" +
+    "- once: חד פעמית. due הוא תאריך מדויק בפורמט YYYY-MM-DD אם נאמר או משתמע (\"מחר\", \"ביום שלישי הבא\", \"עד סוף החודש\" הוא היום האחרון בחודש), אחרת null.\n" +
+    "- daily: כל יום.\n" +
+    "- weekly: כל שבוע. wday הוא 0 עד 6 אם נאמר יום, אחרת null.\n" +
+    "- monthly: כל חודש. mday הוא 1 עד 30 אם נאמר יום בחודש, 31 אם \"סוף החודש\", 0 אם לא נאמר יום.\n" +
+    "- yearly: פעם בשנה. date הוא \"MM-DD\". lead הוא כמה ימים מראש להזכיר: 14 כברירת מחדל, 21 להכנה ארוכה כמו חידוש ביטוח או טסט.\n\n" +
+    "- wish: פריט לרכישה שהמשתמש רוצה לחפש או לקנות בהמשך, בדרך כלל ריהוט או חפצים לבית (ארון, שולחן, שידה, סל כביסה, ספה, מוצר לבית). הוא לא משימה. text הוא שם הפריט בלבד, בלי הפועל (\"ארון נעליים\"). cat הוא אחד מ: בית, ריהוט, כביסה, אלקטרוניקה, אחר. note הוא שם החנות או המקום אם נאמר. price הוא מחיר אם נאמר, אחרת null. אם נאמר ללכת לחנות להסתכל אם יש פריטים, אל תיצור משימה על ההליכה עצמה, אלא פריט wish לכל פריט עם החנות ב־note. מצרכי סופרמרקט רגילים (חלב, ביצים) אינם wish אלא משימות.\n\n" +
+    "כללים: text קצר, בעברית, בלשון שם פועל (לקבוע, לחדש, לשלם, לקנות). משפט עם כמה פעולות הופך לכמה משימות. אל תמציא משימות שלא נאמרו. כשאי אפשר לדעת את התדירות, בחר once בלי תאריך. התעלם ממילות מילוי.\n\n" +
+    "לוז: לכל משימה (לא wish ולא event) הוסף dur, הערכת משך בדקות בין 5 ל־240 (כביסה 10, שיחת טלפון 15, תור 60). אם יש בה המתנה באמצע (כביסה, תנור, ייבוש, צביעה) הוסף steps: מערך שלבים כמו [{\"t\":\"להפעיל כביסה\",\"m\":5,\"w\":60},{\"t\":\"לתלות כביסה\",\"m\":10,\"w\":0}] כש־m הן דקות העבודה בשלב ו־w דקות ההמתנה אחריו. בלי המתנה: steps ריק. אם נאמרה שעה מדויקת (\"ב־4\" אחה״צ היא 16:00) הוסף at בפורמט HH:MM, אחרת null.\n" +
+    "event: זמן קבוע שבו המשתמש תפוס (עבודה, חוג, פגישה), זה לא משימה. צורה: {\"text\":\"עבודה\",\"kind\":\"event\",\"date\":null,\"days\":[0,1,2,3,4],\"start\":\"08:00\",\"end\":\"16:00\"}. date בפורמט YYYY-MM-DD לאירוע חד פעמי, days (0=ראשון) לאירוע חוזר. תחביבים (טיפוס, קריאה, לגו) הם משימות weekly עם area \"תחביב\" ו־dur לפי מה שנאמר.\n\n" +
+    "החזר רק מערך JSON, בלי טקסט נוסף. כל איבר בצורה:\n" +
+    "{\"text\":\"לחדש ביטוח רכב\",\"kind\":\"yearly\",\"due\":null,\"wday\":null,\"mday\":0,\"date\":\"12-03\",\"lead\":21,\"area\":\"רכב\"}\n" +
+    "ולפריט wish: {\"text\":\"שידה לסלון\",\"kind\":\"wish\",\"cat\":\"ריהוט\",\"note\":\"רמי לוי סטוק כפר סבא\",\"price\":null}\n" +
+    "שדות שלא רלוונטיים לסוג המשימה: due null, wday null, mday 0, date null, lead 14.\n\n" +
+    "הטקסט של המשתמש:\n\"\"\"\n" + text.slice(0, 6000) + "\n\"\"\"";
+}
+function parseProps(arr){
+  if (!Array.isArray(arr)) return [];
+  const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s)) && !isNaN(pdate(s).getTime());
+  const out = [];
+  arr.forEach(o => {
+    if (!o || typeof o !== "object") return;
+    const text = String(o.text || "").trim(); if (!text) return;
+    if (o.kind === "wish"){
+      const pr = parseFloat(String(o.price == null ? "" : o.price).replace(/[^\d.]/g, ""));
+      out.push({text:text.slice(0, 120), kind:"wish", cat:["בית", "ריהוט", "כביסה", "אלקטרוניקה", "אחר"].indexOf(o.cat) >= 0 ? o.cat : "אחר", note:String(o.note || "").trim().slice(0, 80), price:pr > 0 ? String(pr) : "", on:true});
+      return;
+    }
+    if (o.kind === "event"){
+      const s = hm(o.start), en = hm(o.end), dt = validDate(o.date) ? o.date : null;
+      const days = Array.isArray(o.days) ? o.days.map(Number).filter(x => x >= 0 && x <= 6) : [];
+      if (s == null || en == null || en <= s || (!dt && !days.length)) return;
+      out.push({text:text.slice(0, 100), kind:"event", date:dt, days:dt ? null : [...new Set(days)], start:tm(s), end:tm(en), area:"לוז", on:true});
+      return;
+    }
+    const kind = KINDS.some(k => k[0] === o.kind) ? o.kind : "once";
+    const p = {text:text.slice(0, 200), kind, area:String(o.area || "").trim().slice(0, 30) || "אחר", on:true};
+    const du = parseInt(o.dur, 10); if (du >= 5 && du <= 480) p.dur = du;
+    if (Array.isArray(o.steps)){
+      const ss = o.steps.map(s => ({t:String(s && s.t || "").trim().slice(0, 60), m:Math.max(1, Math.min(240, parseInt(s && s.m, 10) || 5)), w:Math.max(0, Math.min(600, parseInt(s && s.w, 10) || 0))})).filter(s => s.t).slice(0, 6);
+      if (ss.length > 1){ p.steps = ss; p.dur = ss.reduce((a, s) => a + s.m, 0); }
+    }
+    if (hm(o.at) != null) p.at = tm(hm(o.at));
+    if (kind === "once") p.due = validDate(o.due) ? o.due : null;
+    if (kind === "weekly"){ const w = parseInt(o.wday, 10); p.wday = (w >= 0 && w <= 6) ? w : null; }
+    if (kind === "monthly"){ const m = parseInt(o.mday, 10); p.mday = (m >= 1 && m <= 31) ? m : 0; }
+    if (kind === "yearly"){
+      const m = /^(\d{2})-(\d{2})$/.exec(String(o.date || "")), mo = m ? +m[1] : 0, dy = m ? +m[2] : 0;
+      if (mo >= 1 && mo <= 12 && dy >= 1 && dy <= 31){ p.ym = mo; p.yd = dy; } else { p.needs = true; p.on = false; }
+      const l = parseInt(o.lead, 10); p.lead = isNaN(l) ? 14 : Math.max(0, Math.min(120, l));
+    }
+    out.push(p);
+  });
+  return out.slice(0, 30);
+}
+function propWhen(p){
+  const k = p.kind;
+  if (k === "event") return (p.date ? fmtDate(pdate(p.date)) : "ימים " + p.days.map(i => DAYN[i]).join(", ")) + " · " + p.start + "–" + p.end;
+  if (k === "once") return p.due ? fmtDate(pdate(p.due)) : "בלי תאריך";
+  if (k === "daily") return "כל יום";
+  if (k === "yearly") return (p.ym ? fmtDate(new Date(2001, p.ym - 1, p.yd)) + " · " : "") + (p.lead == null ? 14 : p.lead) + " ימים מראש";
+  return whenOf(p);
+}
+function talkHtml(){
+  const t = talk;
+  let h = '<div class="card"><div class="head"><h2>דבר חופשי</h2><button class="ghost" data-act="talk-close">סגור</button></div>' +
+    '<p class="muted" style="margin:6px 0 10px">דבר או כתוב מה יש לך השבוע: משימות, זמנים קבועים (עבודה, חוגים), תחביבים. Claude מפרק, מעריך משכים ומשבץ בלוז, ואתה מאשר לפני שזה נכנס.</p>' +
+    '<textarea id="talk-text" data-f="tk" rows="5" aria-label="טקסט חופשי" placeholder="למשל: לחדש ביטוח רכב בדצמבר, לקבוע תור לרופא שיניים ביום שלישי, ובכל סוף חודש לשלם ארנונה"' + (t.busy ? ' disabled' : '') + '>' + esc(t.text) + '</textarea>';
+  h += t.busy ? '<div class="muted" style="margin:10px 0 8px">Claude מפרק את הטקסט…</div><button class="cta alt" data-act="talk-stop">עצור</button>'
+              : (dict ? '<button class="cta mic' + (dictState === "listening" ? ' rec' : '') + '" data-act="talk-mic">' + (dictState === "listening" ? 'עצור הקלטה' : 'הקלט') + '</button><div class="partial" id="dict-partial">' + esc(t.partial || "") + '</div>' : '') + '<button class="cta" style="margin-top:12px" data-act="talk-run">פרק ושבץ</button>';
+  if (t.err) h += '<div class="err">' + esc(t.err) + '</div>';
+  h += '</div>';
+  if (t.props){
+    const n = t.props.filter(p => p.on && !p.needs).length;
+    if (!t.props.length) h += '<div class="empty">לא מצאתי משימות בטקסט.</div>';
+    else {
+      h += '<div class="label">הצעות (' + t.props.length + ')</div>';
+      t.props.forEach((p, i) => {
+        h += '<div class="row' + (p.on ? '' : ' off') + '"><button class="chk' + (p.on ? ' on' : '') + '" data-act="pr-toggle" data-i="' + i + '" aria-pressed="' + !!p.on + '" aria-label="כלול">' + (p.on ? '✓' : '') + '</button>' +
+          '<div class="main">' + ((p.kind === "wish" || p.kind === "event") ? '<div class="nm">' + esc(p.text) + '</div>' : '<button class="nm" data-act="pr-edit" data-i="' + i + '">' + esc(p.text) + '</button>') + '<div class="meta">' + (p.needs ? '<span class="pill out">חסר תאריך</span>' : '') +
+          (p.kind === "wish" ? '<span class="pill">למשאלות</span><span>' + esc(p.cat) + '</span>' + (p.note ? '<span>' + esc(p.note) + '</span>' : '') : (p.dur ? '<span class="pill">' + fdur(p.dur) + '</span>' : '') + (p.steps ? '<span class="pill">' + p.steps.length + ' שלבים</span>' : '') + '<span>' + (KIND_L[p.kind] || "אירוע") + ' · ' + esc(propWhen(p)) + '</span><span>' + esc(p.area || "אחר") + '</span>') + '</div></div>' +
+          '<button class="icon" data-act="pr-del" data-i="' + i + '" aria-label="הסר הצעה">×</button></div>';
+      });
+      const nw = t.props.filter(p => p.on && !p.needs && p.kind === "wish").length, nt = n - nw;
+      h += '<button class="cta" data-act="pr-add"' + (n ? '' : ' disabled') + '>' + (n ? 'הוסף ' + [nt ? nt + ' משימות' : '', nw ? nw + ' למשאלות' : ''].filter(Boolean).join(' ו־') : 'אין מה להוסיף') + '</button>';
+    }
+  }
+  return h;
+}
+async function runTalk(){
+  const my = talk; if (!my || my.busy) return;
+  const el = $("talk-text"); my.text = (el ? el.value : my.text).trim();
+  if (!my.text){ toast("כתוב או הקלט משהו קודם"); return; }
+  my.busy = true; my.err = ""; my.props = null; my.ctl = new AbortController(); render();
+  try {
+    const cl = window.claude, sample = cl && cl.use ? await cl.use("sample") : null;
+    if (!sample) throw {code:"capability_disabled"};
+    const arr = await sample.json(buildPrompt(my.text), {signal:my.ctl.signal, cache:false});
+    my.props = parseProps(arr);
+  } catch (e){
+    const c = e && e.code;
+    if (c !== "cancelled") my.err = ERR_COPY[c] || "משהו השתבש. נסה שוב.";
+  }
+  my.busy = false; my.ctl = null;
+  if (talk === my) render();
+}
+
+/* ---------- tasks: events ---------- */
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  const task = () => home.tasks.find(t => t.id === id);
+  if (act === "ttab"){ taskTab = b.dataset.tab; tform = null; window.scrollTo(0, 0); render(); return; }
+  if (act === "tarea"){
+    taskArea = b.dataset.cat; render();
+    const a = document.querySelector('#catbar .catchip[aria-current="true"]');
+    if (a && a.scrollIntoView) a.scrollIntoView({inline:"center", block:"nearest"});
+    return;
+  }
+  if (act === "tk-toggle"){ homeMut(() => { const t = task(); if (t) toggleTask(t); }); return; }
+  if (act === "tk-edit"){ const t = task(); if (t){ tform = formFromTask(t); render(); window.scrollTo(0, 0); } return; }
+  if (act === "tnav"){
+    const n = +b.dataset.d, T = todayDate();
+    if (taskTab === "today"){ const nd = addDays(dSel ? pdate(dSel) : T, n); dSel = ymd(nd) === ymd(T) ? "" : ymd(nd); }
+    else if (taskTab === "week") wOff += n; else if (taskTab === "month") mOff += n;
+    tform = null; render(); return;
+  }
+  if (act === "tnav-reset"){ if (taskTab === "today") dSel = ""; else if (taskTab === "week") wOff = 0; else if (taskTab === "month") mOff = 0; render(); return; }
+  if (act === "tk-dday"){ homeMut(() => { const t = task(); if (t) toggleDailyOn(t, b.dataset.date); }); return; }
+  if (act === "tk-new"){ tform = newForm(b.dataset.kind); if (b.dataset.due) tform.due = b.dataset.due; if (taskArea !== "all") tform.area = taskArea; render(); window.scrollTo(0, 0); refocus("g-text"); return; }
+  if (act === "tk-clear"){ homeMut(() => { home.tasks = home.tasks.filter(t => !(kindOf(t) === "once" && t.done)); }); return; }
+  if (act === "talk-open"){ talk = talk || {text:"", busy:false, err:"", props:null, ctl:null}; render(); refocus("talk-text"); return; }
+  if (act === "talk-close"){ if (talk && talk.ctl) talk.ctl.abort(); talk = null; render(); return; }
+  if (act === "talk-stop"){ if (talk && talk.ctl) talk.ctl.abort(); return; }
+  if (act === "talk-run"){ runTalk(); return; }
+  if (act.indexOf("pr-") === 0 && talk && talk.props){
+    const i = +b.dataset.i, p = talk.props[i];
+    if (act === "pr-toggle" && p){ if (p.needs){ toast("צריך להוסיף תאריך. לחץ על שם ההצעה כדי לערוך"); return; } p.on = !p.on; render(); return; }
+    if (act === "pr-del"){ talk.props.splice(i, 1); render(); return; }
+    if (act === "pr-edit" && p){ const { on, needs, ...rest } = p; tform = formFromTask(Object.assign({id:null}, rest)); tform.prop = i; render(); window.scrollTo(0, 0); return; }
+    if (act === "pr-add"){
+      const chosen = talk.props.filter(x => x.on && !x.needs);
+      if (!chosen.length) return;
+      const wishes = chosen.filter(x => x.kind === "wish"), evs = chosen.filter(x => x.kind === "event"), tasks = chosen.filter(x => x.kind !== "wish" && x.kind !== "event");
+      homeMut(() => {
+        const made = tasks.map(x => { const { on, needs, ...rec } = x; const t = Object.assign({id:uid(), done:false, last:"", hist:[]}, rec); home.tasks.unshift(t); return t; });
+        afterAdd(made, evs);
+        const W = rcEnsure().wish;
+        wishes.forEach(x => { if (!W.some(w => !w.bought && w.name === x.text)) W.push({id:uid(), name:x.text, cat:x.cat, price:x.price, note:x.note, pri:"s", bought:null}); });
+        talk = null;
+      });
+      toast("נוספו " + [tasks.length ? tasks.length + " משימות" : "", evs.length ? evs.length + " אירועים" : "", wishes.length ? wishes.length + " למשאלות" : ""].filter(Boolean).join(" ו־"));
+      return;
+    }
+    return;
+  }
+  if (!tform) return;
+  if (act === "g-kind"){ tform.kind = b.dataset.k; render(); return; }
+  if (act === "g-wday"){ tform.wday = b.dataset.w; render(); return; }
+  if (act === "g-eom"){ tform.eom = !tform.eom; render(); return; }
+  if (act === "g-lead"){ tform.lead = b.dataset.v; render(); return; }
+  if (act === "g-cancel"){ tform = null; render(); return; }
+  if (act === "g-del"){
+    if (!tform.confirmDel){ tform.confirmDel = true; render(); return; }
+    const tid = tform.id;
+    homeMut(() => { home.tasks = home.tasks.filter(t => t.id !== tid); tform = null; });
+    return;
+  }
+});
+document.addEventListener("input", ev => {
+  if (ev.target && ev.target.dataset && ev.target.dataset.f === "tk" && talk) talk.text = ev.target.value;
+  if (ev.target && ev.target.id === "d-jump" && ev.target.value){ dSel = ev.target.value === ymd(todayDate()) ? "" : ev.target.value; render(); }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+
+/* ---------- money: monthly budget that starts on payday ---------- */
+const MG = [["fixed","קבועות","var(--c-legs)"],["var","משתנות","var(--c-back)"],["fun","מותרות","var(--c-arms)"],["inv","חיסכון והשקעות","var(--c-core)"]];
+const MGN = {}, MGC = {};
+MG.forEach(g => { MGN[g[0]] = g[1]; MGC[g[0]] = g[2]; });
+const nis = n => (n < 0 ? "−" : "") + "₪" + Math.round(Math.abs(n)).toLocaleString("he-IL");
+const mnum = v => { const n = parseFloat(String(v == null ? "" : v).replace(/,/g, "").replace(/[^\d.]/g, "")); return isNaN(n) ? 0 : n; };
+const MY = () => home.money;
+
+function ensureMoney(){
+  if (home.money && home.money.cats) return;
+  home.money = {payday:10, cycles:{}, exps:[], cats:[
+    {id:"c_rent", name:"שכירות", grp:"fixed", amt:0},
+    {id:"c_bills", name:"חשבונות", grp:"fixed", amt:0},
+    {id:"c_car", name:"רכב", grp:"var", amt:0},
+    {id:"c_groc", name:"קניות", grp:"var", amt:0},
+    {id:"c_fun", name:"מותרות", grp:"fun", amt:0},
+    {id:"c_inv", name:"השקעות", grp:"inv", amt:0}
+  ]};
+}
+ensureMoney();
+
+let mTab = "over", mnOff = 0, mc = null;
+let mx = {id:null, amt:"", cat:"c_groc", note:"", date:"", confirmDel:false};
+
+/* a cycle runs from one payday to the day before the next */
+function payDayIn(y, m){ return Math.min(Math.min(31, Math.max(1, +MY().payday || 10)), monthLen(y, m)); }
+function cycleStart(ref, off){
+  let y = ref.getFullYear(), m = ref.getMonth();
+  if (ref.getDate() < payDayIn(y, m)) m -= 1;
+  const d = new Date(y, m + (off || 0), 1);
+  return new Date(d.getFullYear(), d.getMonth(), payDayIn(d.getFullYear(), d.getMonth()));
+}
+function cycleEnd(st){
+  const n = new Date(st.getFullYear(), st.getMonth() + 1, 1);
+  return addDays(new Date(n.getFullYear(), n.getMonth(), payDayIn(n.getFullYear(), n.getMonth())), -1);
+}
+const keyOf = st => st.getFullYear() + "-" + pad2(st.getMonth() + 1);
+const keyOfDate = ds => keyOf(cycleStart(pdate(ds), 0));
+const viewStart = () => cycleStart(todayDate(), mnOff);
+
+function cycBase(key){
+  const M = MY(), ks = Object.keys(M.cycles).filter(k => k < key).sort();
+  return {income: ks.length ? (M.cycles[ks[ks.length - 1]].income || 0) : 0};
+}
+function cycEnsure(key){
+  const M = MY();
+  if (!M.cycles[key]) M.cycles[key] = {income:cycBase(key).income, incomeSet:false, alloc:{}};
+  const cy = M.cycles[key]; if (!cy.alloc) cy.alloc = {};
+  return cy;
+}
+function cycData(key, st, en){
+  const M = MY(), cy = M.cycles[key], s = ymd(st), e = ymd(en);
+  const income = cy ? (cy.income || 0) : cycBase(key).income;
+  const exps = M.exps.filter(x => x.date >= s && x.date <= e);
+  const rows = M.cats.map(c => {
+    const bud = cy && cy.alloc && cy.alloc[c.id] != null ? +cy.alloc[c.id] : (c.amt || 0);
+    return {c, bud, spent:exps.filter(x => x.cat === c.id).reduce((a, x) => a + x.amt, 0)};
+  });
+  const alloc = rows.reduce((a, r) => a + r.bud, 0), spent = exps.reduce((a, x) => a + x.amt, 0);
+  return {income, inherited:!cy || !cy.incomeSet, exps, rows, alloc, spent, un:income - alloc};
+}
+/* changing a template amount must not rewrite earlier months */
+function protectHistory(curKey, cat){
+  const M = MY(), keys = new Set(Object.keys(M.cycles));
+  M.exps.forEach(e => keys.add(keyOfDate(e.date)));
+  keys.forEach(k => { if (k < curKey){ const cy = cycEnsure(k); if (cy.alloc[cat.id] == null) cy.alloc[cat.id] = cat.amt || 0; } });
+}
+function setAlloc(id, v){
+  const M = MY(), key = keyOf(viewStart()), cat = M.cats.find(c => c.id === id); if (!cat) return;
+  if (mnOff >= 0){ protectHistory(key, cat); cat.amt = v; }
+  cycEnsure(key).alloc[id] = v;
+  homeSave();
+}
+
+/* ---------- money: views ---------- */
+function mfld(pre, k, label, val, o){
+  o = o || {};
+  return '<div class="fld' + (o.full ? ' full' : '') + '"><label for="' + pre + '-' + k + '">' + label + '</label><input id="' + pre + '-' + k + '" data-f="' + pre + '.' + k + '" type="' + (o.type || "text") + '"' + (o.dec ? ' inputmode="decimal"' : '') + ' autocomplete="off" value="' + esc(val) + '"></div>';
+}
+function mnav(T, st, en){
+  const left = diffDays(T, en) + 1;
+  const sub = mnOff === 0 ? "המחזור הנוכחי · " + (left === 1 ? "נשאר יום אחד" : "נשארו " + left + " ימים") : mnOff === -1 ? "המחזור הקודם" : mnOff === 1 ? "המחזור הבא" : (mnOff > 0 ? "בעוד " + mnOff + " מחזורים" : "לפני " + (-mnOff) + " מחזורים");
+  return '<div class="card"><div class="daybar"><button class="ghost" data-act="mnav" data-d="-1" aria-label="מחזור קודם">→ הקודם</button><div class="mid"><div class="num sm">' + fmtDate(st) + ' – ' + fmtDate(en) + '</div><small>' + sub + '</small></div><button class="ghost" data-act="mnav" data-d="1" aria-label="מחזור הבא">הבא ←</button></div>' +
+    (mnOff !== 0 ? '<button class="link" data-act="mnav-reset">חזרה למחזור הנוכחי</button>' : '') + '</div>';
+}
+const pctTxt = (v, inc) => inc > 0 && v > 0 ? Math.round(v / inc * 100) + '% מהמשכורת' : '';
+const tile = (v, label, neg) => '<div class="stat"><b class="amt' + (neg ? ' neg' : '') + '">' + nis(v) + '</b><span>' + label + '</span></div>';
+
+function catCard(r){
+  const g = r.c.grp, over = r.spent > r.bud, none = !r.bud && !r.spent;
+  const pc = r.bud > 0 ? Math.min(100, r.spent / r.bud * 100) : (r.spent > 0 ? 100 : 0);
+  const left = r.bud - r.spent;
+  let pill;
+  if (none) pill = '<span class="pill">לא הוקצה</span>';
+  else if (over) pill = '<span class="pill out">חריגה ' + nis(r.spent - r.bud) + '</span>';
+  else if (g === "inv") pill = left === 0 ? '<span class="pill ok">הועבר במלואו</span>' : '<span class="pill">נשאר להעביר ' + nis(left) + '</span>';
+  else pill = '<span class="pill ' + (left === 0 ? 'ok' : '') + '">נשאר ' + nis(left) + '</span>';
+  return '<div class="mcat' + (over ? ' over' : '') + '" style="--gc:' + MGC[g] + '"><div class="top"><b>' + esc(r.c.name) + '</b><span class="amt">' + nis(r.spent) + ' <small>/ ' + nis(r.bud) + '</small></span></div>' +
+    '<div class="bar"><i style="width:' + pc.toFixed(0) + '%"></i></div>' +
+    '<div class="bot">' + pill + '<button class="ghost add" data-act="mx-quick" data-id="' + r.c.id + '" aria-label="הוסף הוצאה: ' + esc(r.c.name) + '">+ הוצאה</button></div></div>';
+}
+function mOver(D){
+  const M = MY();
+  if (!D.income && !D.alloc && !D.exps.length)
+    return '<div class="card"><h2>מתחילים מהמשכורת</h2><p class="muted" style="margin:6px 0 12px">כתוב כמה נכנס ב־' + M.payday + ' בחודש וכמה להקצות לכל נושא. אחר כך תרשום הוצאות ותראה מה נשאר.</p><button class="cta" data-act="mtab" data-tab="plan">להגדיר חלוקה</button></div>';
+  const fun = D.rows.filter(r => r.c.grp === "fun"), funLeft = fun.reduce((a, r) => a + r.bud - r.spent, 0);
+  let h = '<div class="card"><div class="tot" style="margin-top:0">' + tile(D.income, "משכורת") + tile(D.spent, "הוצאו") + tile(D.income - D.spent, "נשאר מהמשכורת", D.income - D.spent < 0) + (fun.length ? tile(funLeft, "מותרות פנויות", funLeft < 0) : "") + '</div>' +
+    (D.un < 0 ? '<p class="warnline">ההקצאות גבוהות מהמשכורת ב־' + nis(-D.un) + '. עדכן ב"חלוקה".</p>' : '') + '</div>';
+  if (typeof budChart === "function") h += budChart(D);
+  /* where the money goes: allocation by group */
+  const base = D.income > 0 ? D.income : D.alloc;
+  const gs = MG.map(g => ({g, bud:D.rows.filter(r => r.c.grp === g[0]).reduce((a, r) => a + r.bud, 0)})).filter(x => x.bud > 0);
+  if (gs.length){
+    h += '<div class="card"><h2>לאן הכסף הולך</h2><div class="stack" role="img" aria-label="חלוקת המשכורת לקבוצות" style="margin-top:12px">' +
+      gs.map(x => '<i style="flex:' + x.bud + ' 1 0;--gc:' + x.g[2] + '"></i>').join("") + (D.un > 0 ? '<i class="rest" style="flex:' + D.un + ' 1 0"></i>' : '') + '</div><div class="legend2">' +
+      gs.map(x => '<span><span class="sw" style="--gc:' + x.g[2] + '"></span>' + x.g[1] + '</span><b class="amt">' + nis(x.bud) + '</b><span class="muted">' + (base > 0 ? Math.round(x.bud / base * 100) + '%' : '') + '</span>').join("") +
+      (D.un !== 0 ? '<span><span class="sw rest"></span>' + (D.un > 0 ? 'לא מוקצה' : 'חריגה מהמשכורת') + '</span><b class="amt' + (D.un < 0 ? ' neg' : '') + '">' + nis(Math.abs(D.un)) + '</b><span></span>' : '') + '</div></div>';
+  }
+  MG.forEach(g => {
+    const rows = D.rows.filter(r => r.c.grp === g[0]); if (!rows.length) return;
+    const b = rows.reduce((a, r) => a + r.bud, 0), s = rows.reduce((a, r) => a + r.spent, 0);
+    h += '<div class="label split"><span>' + g[1] + '</span><span class="amt">' + nis(s) + ' / ' + nis(b) + '</span></div>' + rows.map(catCard).join("");
+  });
+  return h;
+}
+function mExp(D, T, st, en){
+  const M = MY(), todayS = ymd(T);
+  const defDate = mx.date || (todayS >= ymd(st) && todayS <= ymd(en) ? todayS : ymd(st));
+  let h = '<form class="card form" data-form="mexp"><h2 class="full">' + (mx.id ? 'עריכת הוצאה' : 'הוצאה חדשה') + '</h2>' +
+    mfld("mx", "amt", "סכום", mx.amt, {dec:true}) + mfld("mx", "date", "תאריך", defDate, {type:"date"}) +
+    '<div class="fld full"><label>נושא</label><div class="kinds">' + M.cats.map(c => gchip("mx-cat", 'data-id="' + c.id + '"', esc(c.name), mx.cat === c.id)).join("") + '</div></div>' +
+    mfld("mx", "note", "פירוט (לא חובה)", mx.note, {full:true}) +
+    '<div class="btns"><button class="cta" type="submit">' + (mx.id ? 'שמור' : 'הוסף הוצאה') + '</button>' +
+    (mx.id ? '<button class="cta alt" type="button" data-act="mx-cancel">ביטול</button><button class="cta bad" type="button" data-act="mx-del">' + (mx.confirmDel ? 'בטוח? לחץ שוב למחיקה' : 'מחק') + '</button>' : '') + '</div></form>';
+  if (!D.exps.length) return h + '<div class="empty">אין עדיין הוצאות במחזור הזה.</div>';
+  h += '<div class="card head"><div><h2>הוצאות המחזור</h2><div class="muted">' + D.exps.length + ' רישומים</div></div><b class="amt">' + nis(D.spent) + '</b></div>';
+  const days = {};
+  D.exps.forEach(x => { (days[x.date] = days[x.date] || []).push(x); });
+  Object.keys(days).sort().reverse().forEach(ds => {
+    const d = pdate(ds), arr = days[ds], tot = arr.reduce((a, x) => a + x.amt, 0);
+    h += '<div class="label split"><span>יום ' + DAYF[d.getDay()] + ' · ' + fmtDate(d) + '</span><span class="amt">' + nis(tot) + '</span></div>';
+    arr.forEach(x => {
+      const c = M.cats.find(k => k.id === x.cat), g = c ? c.grp : "var";
+      h += '<div class="row"><span class="dot" style="background:' + MGC[g] + '"></span><div class="main"><button class="nm" data-act="mx-edit" data-id="' + x.id + '">' + esc(x.note || (c ? c.name : "הוצאה")) + '</button>' +
+        '<div class="meta"><span>' + esc(c ? c.name : "ללא נושא") + '</span></div></div><span class="amt big">' + nis(x.amt) + '</span></div>';
+    });
+  });
+  return h;
+}
+function planSum(D){
+  return '<div class="sumrow"><span>מוקצה</span><b class="amt">' + nis(D.alloc) + '</b></div>' +
+    '<div class="sumrow"><span>' + (D.un < 0 ? 'חריגה מהמשכורת' : 'לא מוקצה') + '</span><b class="amt' + (D.un < 0 ? ' neg' : '') + '">' + nis(Math.abs(D.un)) + '</b></div>' +
+    (D.un < 0 ? '<p class="warnline">ההקצאות גבוהות מהמשכורת.</p>' : (D.un > 0 && D.income > 0 ? '<p class="muted" style="margin:6px 0 0;font-size:13px">כדאי להקצות גם את היתרה, למשל להשקעות.</p>' : ''));
+}
+function updatePlanSummary(){
+  const st = viewStart(), D = cycData(keyOf(st), st, cycleEnd(st));
+  const el = $("m-summary"); if (el) el.innerHTML = planSum(D);
+  D.rows.forEach(r => { const p = $("m-pct-" + r.c.id); if (p) p.textContent = pctTxt(r.bud, D.income); });
+  MG.forEach(g => { const e = $("m-gs-" + g[0]); if (e) e.textContent = nis(D.rows.filter(r => r.c.grp === g[0]).reduce((a, r) => a + r.bud, 0)); });
+}
+function mcForm(){
+  return '<form class="card form" data-form="mcat"><h2 class="full">' + (mc.id ? 'עריכת נושא' : 'נושא חדש') + '</h2>' + mfld("mc", "name", "שם הנושא", mc.name, {full:true}) +
+    '<div class="fld full"><label>קבוצה</label><div class="kinds">' + MG.map(g => gchip("mc-grp", 'data-g="' + g[0] + '"', g[1], mc.grp === g[0])).join("") + '</div></div>' +
+    '<div class="btns"><button class="cta" type="submit">שמור</button><button class="cta alt" type="button" data-act="mc-cancel">ביטול</button>' +
+    (mc.id ? '<button class="cta bad" type="button" data-act="mc-del">' + (mc.confirmDel ? 'בטוח? לחץ שוב למחיקה' : 'מחק') + '</button>' : '') + '</div></form>';
+}
+function mPlan(D, key){
+  const M = MY();
+  let h = (mc ? mcForm() : "") +
+    '<div class="card"><h2>משכורת</h2><div class="form" style="margin-top:10px">' +
+    '<div class="fld"><label for="m-income">כמה נכנס במחזור הזה</label><input id="m-income" type="text" inputmode="decimal" data-mset="income" autocomplete="off" value="' + (D.income ? D.income : "") + '"></div>' +
+    '<div class="fld"><label for="m-payday">יום משכורת בחודש</label><input id="m-payday" type="text" inputmode="numeric" data-mset="payday" autocomplete="off" value="' + M.payday + '"></div></div>' +
+    (D.inherited && D.income ? '<p class="muted" style="margin:8px 0 0;font-size:13px">הסכום הועתק מהמחזור הקודם. עדכן אם השתנה.</p>' : '') + '</div>';
+  h += '<div class="card" id="m-summary">' + planSum(D) + '</div>';
+  h += '<div class="card head"><h2>חלוקה לנושאים</h2><button class="ghost" data-act="mc-new">+ נושא חדש</button></div>';
+  MG.forEach(g => {
+    const rows = D.rows.filter(r => r.c.grp === g[0]); if (!rows.length) return;
+    h += '<div class="label split"><span>' + g[1] + '</span><span class="amt" id="m-gs-' + g[0] + '">' + nis(rows.reduce((a, r) => a + r.bud, 0)) + '</span></div>';
+    rows.forEach(r => {
+      h += '<div class="row"><span class="dot" style="background:' + g[2] + '"></span><div class="main"><button class="nm" data-act="mc-edit" data-id="' + r.c.id + '">' + esc(r.c.name) + '</button><div class="meta"><span id="m-pct-' + r.c.id + '">' + pctTxt(r.bud, D.income) + '</span></div></div>' +
+        '<input id="m-a-' + r.c.id + '" class="amtin" type="text" inputmode="decimal" data-mset="alloc" data-id="' + r.c.id + '" aria-label="תקציב: ' + esc(r.c.name) + '" placeholder="0" autocomplete="off" value="' + (r.bud ? r.bud : "") + '"></div>';
+    });
+  });
+  return h;
+}
+function renderMoney(){
+  const T = todayDate(), st = viewStart(), en = cycleEnd(st), key = keyOf(st), D = cycData(key, st, en);
+  if (mTab === "pay" && typeof payTab === "function"){ $("view").innerHTML = payTab(); return; }
+  let h = mnav(T, st, en);
+  if (mTab === "over"){ D.st = st; D.en = en; h += mOver(D); } else if (mTab === "exp") h += mExp(D, T, st, en); else if (mTab === "rcp") h += mRcp(D, st, en); else h += mPlan(D, key);
+  $("view").innerHTML = h;
+}
+
+/* ---------- money: actions ---------- */
+function resetMx(keepCat){ mx = {id:null, amt:"", cat:keepCat || mx.cat, note:"", date:"", confirmDel:false}; }
+function saveExp(){
+  const M = MY(), amt = mnum(mx.amt);
+  if (!(amt > 0)){ toast("כתוב סכום"); return; }
+  if (!M.cats.some(c => c.id === mx.cat)){ toast("בחר נושא"); return; }
+  const st = viewStart(), date = mx.date || (ymd(todayDate()) >= ymd(st) && ymd(todayDate()) <= ymd(cycleEnd(st)) ? ymd(todayDate()) : ymd(st));
+  const rec = {amt, cat:mx.cat, note:String(mx.note || "").trim(), date};
+  const editing = !!mx.id, inView = date >= ymd(st) && date <= ymd(cycleEnd(st));
+  homeMut(() => {
+    if (editing){ const e = M.exps.find(x => x.id === mx.id); if (e) Object.assign(e, rec); }
+    else M.exps.push(Object.assign({id:uid()}, rec));
+    resetMx(rec.cat);
+  });
+  toast(!inView ? "נשמרה במחזור אחר" : editing ? "ההוצאה עודכנה" : "נוספה הוצאה " + nis(amt));
+  refocus("mx-amt");
+}
+function saveCat(){
+  const M = MY(), name = String(mc.name || "").trim();
+  if (!name){ toast("צריך לכתוב שם לנושא"); return; }
+  const f = mc;
+  homeMut(() => {
+    if (f.id){ const c = M.cats.find(x => x.id === f.id); if (c){ c.name = name; c.grp = f.grp; } }
+    else M.cats.push({id:uid(), name, grp:f.grp, amt:0});
+    mc = null;
+  });
+}
+function deleteCat(){
+  const M = MY(), id = mc.id;
+  if (M.exps.some(e => e.cat === id)){ toast("יש בנושא הוצאות. אפשר לשנות את שמו במקום למחוק"); return; }
+  homeMut(() => {
+    M.cats = M.cats.filter(c => c.id !== id);
+    Object.keys(M.cycles).forEach(k => { if (M.cycles[k].alloc) delete M.cycles[k].alloc[id]; });
+    if (mx.cat === id) mx.cat = M.cats.length ? M.cats[0].id : "";
+    mc = null;
+  });
+}
+
+document.addEventListener("input", ev => {
+  const f = ev.target && ev.target.dataset && ev.target.dataset.f; if (!f) return;
+  if (f.indexOf("mx.") === 0) mx[f.slice(3)] = ev.target.value;
+  else if (f.indexOf("mc.") === 0 && mc) mc[f.slice(3)] = ev.target.value;
+});
+document.addEventListener("submit", ev => {
+  const fm = ev.target.closest && ev.target.closest("form[data-form]"); if (!fm) return;
+  const k = fm.dataset.form;
+  if (k === "mexp"){ ev.preventDefault(); saveExp(); }
+  else if (k === "mcat"){ ev.preventDefault(); saveCat(); }
+});
+document.addEventListener("change", ev => {
+  const el = ev.target, k = el && el.dataset && el.dataset.mset; if (!k) return;
+  const M = MY(), key = keyOf(viewStart());
+  if (k === "income"){
+    const v = mnum(el.value), cy = cycEnsure(key); cy.income = v; cy.incomeSet = true;
+    el.value = v ? String(v) : ""; homeSave(); updatePlanSummary();
+  } else if (k === "payday"){
+    M.payday = Math.min(31, Math.max(1, Math.round(mnum(el.value)) || 10)); el.value = String(M.payday);
+    homeSave(); setTimeout(render, 350);
+  } else if (k === "alloc"){
+    const v = mnum(el.value); el.value = v ? String(v) : ""; setAlloc(el.dataset.id, v); updatePlanSummary();
+  }
+});
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id, M = MY();
+  if (act.charAt(0) !== "m") return;
+  if (act === "mtab"){ mTab = b.dataset.tab; mc = null; window.scrollTo(0, 0); render(); return; }
+  if (act === "mnav"){ mnOff += +b.dataset.d; mc = null; render(); return; }
+  if (act === "mnav-reset"){ mnOff = 0; render(); return; }
+  if (act === "mx-cat"){ mx.cat = id; render(); return; }
+  if (act === "mx-edit"){
+    const e = M.exps.find(x => x.id === id);
+    if (e){ mx = {id:e.id, amt:String(e.amt), cat:e.cat, note:e.note || "", date:e.date, confirmDel:false}; render(); window.scrollTo(0, 0); }
+    return;
+  }
+  if (act === "mx-cancel"){ resetMx(); render(); return; }
+  if (act === "mx-del"){
+    if (!mx.confirmDel){ mx.confirmDel = true; render(); return; }
+    const eid = mx.id;
+    homeMut(() => { M.exps = M.exps.filter(x => x.id !== eid); resetMx(); });
+    return;
+  }
+  if (act === "mx-quick"){ mx = {id:null, amt:"", cat:id, note:"", date:"", confirmDel:false}; mTab = "exp"; window.scrollTo(0, 0); render(); refocus("mx-amt"); return; }
+  if (act === "mc-new"){ mc = {id:null, name:"", grp:"var", confirmDel:false}; render(); window.scrollTo(0, 0); refocus("mc-name"); return; }
+  if (act === "mc-edit"){ const c = M.cats.find(x => x.id === id); if (c){ mc = {id:c.id, name:c.name, grp:c.grp, confirmDel:false}; render(); window.scrollTo(0, 0); } return; }
+  if (act === "mc-grp" && mc){ mc.grp = b.dataset.g; render(); return; }
+  if (act === "mc-cancel"){ mc = null; render(); return; }
+  if (act === "mc-del" && mc){
+    if (!mc.confirmDel){ mc.confirmDel = true; render(); return; }
+    deleteCat(); return;
+  }
+});
+
+/* ---------- receipts: scan a receipt, split basic vs luxury, learn prices ---------- */
+let rcFor = null, wf = null, wishDel = null;
+let rcBusy = false, rcErr = "", rcDraft = null, rcCtl = null, rcOpen = null, rcDel = null;
+
+function rcEnsure(){ const M = MY(); if (!M.receipts) M.receipts = []; if (!M.map) M.map = {}; if (!M.wish) M.wish = []; return M; }
+const rnum = v => { const n = parseFloat(String(v == null ? "" : v).replace(/,/g, "").replace(/[^\d.\-]/g, "")); return isNaN(n) ? 0 : n; };
+const SYM = {ILS:"₪", USD:"$", EUR:"€", GBP:"£"};
+const fcur = (v, c) => c === "ILS" ? nis(v) : (SYM[c] || c + " ") + (Math.round(v * 100) / 100).toFixed(2);
+function rcRate(d){
+  if (d.cur === "ILS") return 1;
+  const ils = rnum(d.ilsTotal), tot = rnum(d.total) || rcSum(d);
+  if (ils > 0 && tot > 0) return ils / tot;
+  const r = rnum(d.rate); return r > 0 ? r : 0;
+}
+const KCOL = {b:"var(--c-back)", l:"var(--c-arms)", f:"var(--muted)"}, KLAB = {b:"בסיס", l:"פינוק", f:"נלוות"}, KCLS = {b:"bas", l:"lux", f:"fee"};
+const ksum = (items, k) => items.filter(x => (x.k || "b") === k).reduce((a, x) => a + x.t, 0);
+const rkey = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+
+/* ----- average price per stock item (last 6 purchases) ----- */
+function avgPrice(it){
+  const M = MY(); if (!M || !M.receipts || !it) return null;
+  const recs = M.receipts.slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  let sum = 0, qty = 0, n = 0;
+  for (const r of recs){
+    for (const l of r.items){
+      if (l.inv === it.id && l.q > 0 && l.t > 0 && n < 6){ sum += l.t; qty += l.q; n++; }
+    }
+    if (n >= 6) break;
+  }
+  return qty > 0 ? sum / qty : null;
+}
+function priceTag(it){ const a = avgPrice(it); return a ? '<span>ממוצע ≈' + nis(a) + '</span>' : ""; }
+function buyEstimate(){
+  const need = home.items.filter(i => needOf(i) > 0 && !i.got);
+  if (!need.length) return "";
+  let est = 0, known = 0;
+  need.forEach(i => { const a = avgPrice(i); if (a){ est += a * needOf(i); known++; } });
+  if (!known) return '<div class="card"><div class="muted">עוד אין מחירים ממוצעים. אחרי שתעלה קבלה בלשונית כסף, אציג כאן הערכת עלות.</div></div>';
+  let h = '<div class="card"><div class="tot" style="margin-top:0">' + tile(est, "הערכת עלות הקנייה") + '</div><div class="muted" style="margin-top:8px;font-size:13px">לפי מחירים ממוצעים של ' + known + ' מתוך ' + need.length + ' מוצרים' + (known < need.length ? ' (לשאר אין עדיין מחיר)' : '') + '</div>';
+  const M = MY(), st = cycleStart(todayDate(), 0), c = M.cats.find(x => x.id === "c_groc");
+  if (c){
+    const D = cycData(keyOf(st), st, cycleEnd(st)), r = D.rows.find(x => x.c.id === c.id);
+    if (r && r.bud > 0){
+      const left = r.bud - r.spent;
+      h += '<p class="' + (est > left ? 'warnline' : 'muted') + '" style="margin:8px 0 0;font-size:14px">' + (est > left ? 'זה יותר ממה שנשאר בתקציב הקניות (' + nis(left) + ')' : 'נשאר בתקציב הקניות ' + nis(left) + ', אחרי הקנייה ' + nis(left - est)) + '</p>';
+    }
+  }
+  return h + '</div>';
+}
+
+/* ----- reading the receipt ----- */
+function rcPrompt(){
+  const inv = home.items.map((it, i) => i + ": " + it.name).join("\n"), yr = new Date().getFullYear();
+  return 'התמונות המצורפות הן קבלת קניות אחת מסופרמרקט בישראל, לפי הסדר (קבלה ארוכה יכולה להיות כמה צילומים). חלץ ממנה את הנתונים.\n' +
+    'החזר JSON בלבד, בלי טקסט נוסף, במבנה: {"store":"שם החנות או ריק","date":"YYYY-MM-DD או ריק אם לא מופיע","total":מספר, הסכום הסופי לתשלום,"currency":"קוד המטבע של הקבלה בן 3 אותיות, למשל ILS או USD או EUR","ils_total":הסכום בשקלים אם הוא מופיע בקבלה או בחיוב, אחרת null,"rate_estimate":שער משוער של שקלים ליחידה אחת של המטבע, או null אם המטבע שקל,"items":[{"name":"שם המוצר כפי שמופיע","qty":מספר יחידות או ק״ג,"price":מחיר ליחידה,"total":סכום השורה אחרי הנחה,"kind":"basic" או "luxury" או "fee","inv":מספר מוצר מרשימת המלאי או null}]}\n' +
+    'כל הסכומים בשורות ובסך הכול הם במטבע המקורי של הקבלה, בלי המרה. כללים: דלג על שורות סיכום, אמצעי תשלום ומע״מ שכבר כלול במחיר. משלוח, עמלות, אגרות ומיסים שמתווספים לסכום הסופי נרשמים כשורות עם kind=fee, כך שסכום כל השורות יהיה שווה לסכום הסופי. הנחה על מוצר מקטינה את total של אותו מוצר ולא נרשמת כשורה נפרדת. במוצר שנמכר במשקל qty הוא הק״ג ו־price הוא המחיר לק״ג. ' +
+    'basic = מוצר בסיס שחוזר בשגרה (חלב, ביצים, לחם, קמח, אורז, פסטה, שמן, ירקות, בשר ועוף, מוצרי ניקיון והיגיינה). luxury = מוצר שאפשר בלעדיו (חטיפים, ממתקים, גלידה, אלכוהול, משקאות מתוקים, מזון מוכן, מוצרי פינוק). ' +
+    'inv: מספר מהרשימה רק אם זה אותו מוצר, אחרת null. אם בתאריך חסרה שנה, השנה היא ' + yr + '.\nרשימת המלאי:\n' + inv;
+}
+function rcParse(r){
+  const M = rcEnsure();
+  if (!r || typeof r !== "object" || !Array.isArray(r.items)) throw {code:"invalid_json"};
+  const items = r.items.map(x => {
+    const q = rnum(x.qty) || 1; let t = rnum(x.total), p = rnum(x.price);
+    if (!t && p) t = p * q; if (!p && t) p = t / q;
+    let inv = Number.isInteger(x.inv) && home.items[x.inv] ? home.items[x.inv].id : null, k = x.kind === "luxury" ? "l" : x.kind === "fee" ? "f" : "b";
+    const n = String(x.name || "").trim(), m = M.map[rkey(n)];
+    if (m){ if (m.inv === null || home.items.some(i => i.id === m.inv)) inv = m.inv; k = m.k || k; }
+    return {n, q, p, t, k, inv};
+  }).filter(x => x.n && x.t !== 0);
+  if (!items.length) throw {code:"invalid_json"};
+  const sum = items.reduce((a, x) => a + x.t, 0), dt = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) && !isNaN(pdate(r.date).getTime()) ? r.date : ymd(todayDate());
+  const cat = MY().cats.some(c => c.id === "c_groc") ? "c_groc" : (MY().cats[0] ? MY().cats[0].id : "");
+  const cur = /^[A-Za-z]{3}$/.test(String(r.currency || "")) ? String(r.currency).toUpperCase() : "ILS", fx = cur !== "ILS";
+  const saved = M.rates && M.rates[cur] ? M.rates[cur] : 0, est = rnum(r.rate_estimate);
+  return {store:String(r.store || "").trim(), date:dt, total:String(rnum(r.total) || Math.round(sum * 100) / 100), cat, items, addStock:false,
+    cur, ilsTotal:fx && rnum(r.ils_total) > 0 ? String(rnum(r.ils_total)) : "", rate:fx ? String(saved || est || "") : "", rateSrc:saved ? "saved" : "est"};
+}
+function rcErrText(e){
+  const c = e && e.code;
+  return ({
+    capability_disabled:"קריאת קבלות לא זמינה כרגע בעמוד הזה.", images_unavailable:"קריאת תמונות לא זמינה כרגע בעמוד הזה.",
+    not_granted:"צריך לאשר ל־Claude לקרוא את התמונה. נסה שוב ואשר.", image_rejected:"הקובץ לא התקבל. נסה תמונה בפורמט JPG או PNG.",
+rate_limited:"יותר מדי בקשות. נסה שוב בעוד רגע.",
+    invalid_json:"לא הצלחתי לקרוא את הקבלה. נסה תמונה חדה יותר או צילום מסך מלא."
+  })[c] || ((typeof ERR_COPY !== "undefined" && ERR_COPY[c]) || "משהו השתבש. נסה שוב.");
+}
+async function rcRun(files){
+  if (rcBusy) return;
+  rcBusy = true; rcErr = ""; rcDraft = null; rcCtl = new AbortController(); render();
+  try {
+    const cl = window.claude, sample = cl && cl.use ? await cl.use("sample") : null;
+    if (!sample) throw {code:"capability_disabled"};
+    const lim = await sample.limits().catch(() => null);
+    if (!lim || !lim.images) throw {code:"images_unavailable"};
+    let imgs = [];
+    for (const f of files){
+      if (lim.images.mediaTypes && lim.images.mediaTypes.indexOf(f.type) < 0) throw {code:"image_rejected"};
+      imgs.push(f);
+    }
+    imgs = imgs.slice(0, lim.images.maxCount);
+    if (!imgs.length) throw {code:"image_rejected"};
+    const res = await sample.json(rcPrompt(), {images:imgs, signal:rcCtl.signal, cache:false});
+    rcDraft = rcParse(res); if (rcFor) rcApplyWish(rcDraft);
+  } catch (e){
+    if (!(e && e.code === "cancelled")) rcErr = rcErrText(e);
+  }
+  rcBusy = false; rcCtl = null; render();
+}
+
+/* ----- views ----- */
+const rcSum = d => d.items.reduce((a, x) => a + x.t, 0);
+function rcLine(l, i){
+  const inv = home.items;
+  return '<div class="mcat" style="--gc:' + KCOL[l.k || "b"] + '"><div class="top"><b>' + esc(l.n) + '</b><button class="icon" data-act="rc-ldel" data-i="' + i + '" aria-label="הסר שורה">×</button></div>' +
+    '<div class="bot"><span class="muted">' + (l.q !== 1 ? l.q + ' × ' + fcur(l.p, rcDraft.cur) : 'יחידה אחת') + '</span>' +
+    '<input class="amtin" type="text" inputmode="decimal" data-rcline="' + i + '" aria-label="סכום: ' + esc(l.n) + '" value="' + (Math.round(l.t * 100) / 100) + '" autocomplete="off"></div>' +
+    '<div class="bot"><button class="kbtn ' + KCLS[l.k || "b"] + '" data-act="rc-kind" data-i="' + i + '" aria-label="שנה סוג">' + KLAB[l.k || "b"] + '</button>' +
+    '<select class="sel" data-rcinv="' + i + '" aria-label="מוצר במלאי"><option value="">לא במלאי</option>' + inv.map(it => '<option value="' + it.id + '"' + (l.inv === it.id ? ' selected' : '') + '>' + esc(it.name) + '</option>').join("") + '</select></div></div>';
+}
+function rcSummaryHtml(d){
+  const c = d.cur, s = rcSum(d), b = d.items.filter(x => x.k === "b").reduce((a, x) => a + x.t, 0), tot = rnum(d.total), diff = Math.abs(s - tot), rate = rcRate(d);
+  let h = '<div class="sumrow"><span>סכום השורות</span><b class="amt">' + fcur(s, c) + '</b></div><div class="sumrow"><span>בסיס</span><b class="amt">' + fcur(b, c) + '</b></div><div class="sumrow"><span>פינוק</span><b class="amt">' + fcur(ksum(d.items, "l"), c) + '</b></div>' + (ksum(d.items, "f") ? '<div class="sumrow"><span>נלוות (משלוח ועמלות)</span><b class="amt">' + fcur(ksum(d.items, "f"), c) + '</b></div>' : '') +
+    (tot > 0 && diff > 1 && !d.manual ? '<p class="warnline">הסכום בקבלה (' + fcur(tot, c) + ') שונה מסכום השורות ב־' + fcur(diff, c) + '. בדוק שורות או הנחות.</p>' : '');
+  if (c !== "ILS"){
+    h += rate > 0 ? '<div class="sumrow"><span>שווי בשקלים</span><b class="amt">' + nis((tot || s) * rate) + '</b></div><div class="muted" style="font-size:13px">שער ' + (Math.round(rate * 1000) / 1000) + ' ₪ ל־' + esc(c) + (rnum(d.ilsTotal) > 0 ? ' (לפי החיוב בפועל)' : d.rateSrc === "saved" ? ' (השער האחרון ששמרת)' : ' (שער משוער, עדיף להזין חיוב בפועל)') + '</div>'
+      : '<p class="warnline">הזן שער או את הסכום שחויב בשקלים כדי לחשב.</p>';
+  }
+  return h;
+}
+function rcDraftHtml(){
+  const d = rcDraft, M = MY();
+  let h = '<form class="card form" data-form="rcsave"><h2 class="full">בדיקה לפני שמירה</h2>' + mfld("rc", "store", "חנות", d.store) + mfld("rc", "date", "תאריך", d.date, {type:"date"}) +  '<div class="fld full"><label>מטבע</label><div class="kinds">' + [["ILS", "₪ שקל"], ["USD", "$ דולר"], ["EUR", "€ יורו"], ["GBP", "£ ליש״ט"]].map(c => gchip("rc-cur", 'data-c="' + c[0] + '"', c[1], d.cur === c[0])).join("") + '</div></div>' +
+    mfld("rc", "total", "סכום לתשלום (" + (SYM[d.cur] || d.cur) + ")", d.total, {dec:true}) +
+    (d.cur !== "ILS" ? '<div class="full muted" style="font-size:14px">הקבלה במטבע ' + esc(d.cur) + '. כדי לדעת כמה זה יצא בשקלים:</div>' + mfld("rc", "ilsTotal", "כמה חויב בשקלים (מהכרטיס, לא חובה)", d.ilsTotal, {dec:true}) + mfld("rc", "rate", "או שער (₪ ל־1 " + esc(d.cur) + ")", d.rate, {dec:true}) : '') +
+    '<div class="fld full"><label>לאיזה נושא בתקציב</label><div class="kinds">' + M.cats.map(c => gchip("rc-cat", 'data-id="' + c.id + '"', esc(c.name), d.cat === c.id)).join("") + '</div></div>' +
+    '<div class="full" id="rc-summary">' + rcSummaryHtml(d) + '</div>' +
+    '<div class="fld full">' + gchip("rc-stock", "", "הוסף את הכמויות שזוהו למלאי", d.addStock) + '</div>' +
+    '<div class="btns"><button class="cta" type="submit">שמור קבלה</button><button class="cta alt" type="button" data-act="rc-cancel">ביטול</button></div></form>';
+  if (d.manual) return h;
+  h += '<div class="label split"><span>שורות (' + d.items.length + ')</span><span class="muted">בסיס או פינוק, ושיוך למלאי</span></div>';
+  return h + d.items.map(rcLine).join("");
+}
+function mRcp0(D, st, en){
+  const M = rcEnsure(), s = ymd(st), e = ymd(en);
+  let h = "";
+  if (rcBusy) return '<div class="card"><h2>קורא את הקבלה…</h2><p class="muted" style="margin:6px 0 12px">זה לוקח כמה שניות.</p><button class="cta alt" data-act="rc-abort">ביטול</button></div>';
+  if (rcDraft) return rcDraftHtml();
+  h += '<div class="card"><h2>העלאת קבלה</h2><p class="muted" style="margin:6px 0 12px">צילום קבלה או צילום מסך של קבלה דיגיטלית. קבלה ארוכה אפשר לשלוח בכמה צילומים יחד.</p>' +
+    '<div class="btns"><label class="cta" for="rc-file">בחר צילום או תמונה</label></div>' +
+    '<input id="rc-file" class="vh" type="file" accept="image/*" multiple>' +
+    (rcErr ? '<div class="err" style="margin-top:10px">' + esc(rcErr) + '</div>' : '') + '</div>';
+  const recs = M.receipts.filter(r => r.date >= s && r.date <= e).sort((a, b) => a.date < b.date ? 1 : -1);
+  if (!recs.length) return h + '<div class="empty">אין עדיין קבלות במחזור הזה.</div>';
+  const all = recs.reduce((a, r) => a.concat(r.items), []), sums = {b:ksum(all, "b"), l:ksum(all, "l"), f:ksum(all, "f")}, tt = sums.b + sums.l + sums.f;
+  const ks = ["b", "l", "f"].filter(k => sums[k] > 0 || k !== "f");
+  h += '<div class="card"><h2>בסיס, פינוק ונלוות</h2>' + (tt > 0 ? '<div class="stack" role="img" aria-label="חלוקת הקניות" style="margin-top:12px">' + ks.map(k => '<i style="flex:' + Math.max(sums[k], 0.01) + ' 1 0;--gc:' + KCOL[k] + '"></i>').join("") + '</div>' : '') +
+    '<div class="legend2">' + ks.map(k => '<span><span class="sw" style="--gc:' + KCOL[k] + '"></span>' + KLAB[k] + '</span><b class="amt">' + nis(sums[k]) + '</b><span class="muted">' + (tt > 0 ? Math.round(sums[k] / tt * 100) + '%' : '') + '</span>').join("") + '</div></div>';
+  h += '<div class="label split"><span>קבלות המחזור (' + recs.length + ')</span><span class="amt">' + nis(recs.reduce((a, r) => a + r.total, 0)) + '</span></div>';
+  recs.forEach(r => {
+    const rb = ksum(r.items, "b"), rl = ksum(r.items, "l"), rf = ksum(r.items, "f"), open = rcOpen === r.id;
+    h += '<div class="row"><div class="main"><button class="nm" data-act="rc-open" data-id="' + r.id + '" aria-expanded="' + open + '">' + esc(r.store || "קבלה") + ' · ' + fmtDate(pdate(r.date)) + '</button><div class="meta">' + (r.cur && r.cur !== "ILS" ? '<span>' + fcur(r.ot, r.cur) + '</span>' : '') + '<span>בסיס ' + nis(rb) + '</span><span>פינוק ' + nis(rl) + '</span>' + (rf ? '<span>נלוות ' + nis(rf) + '</span>' : '') + '</div></div><span class="amt big">' + nis(r.total) + '</span></div>';
+    if (open){
+      r.items.forEach(l => { h += '<div class="row sub"><span class="dot" style="background:' + KCOL[l.k || "b"] + '"></span><div class="main"><div class="nm">' + esc(l.n) + '</div>' + (l.q !== 1 ? '<div class="meta"><span>' + l.q + ' × ' + nis(l.p) + '</span></div>' : '') + '</div><span class="amt">' + nis(l.t) + '</span></div>'; });
+      h += '<button class="cta bad" data-act="rc-del" data-id="' + r.id + '">' + (rcDel === r.id ? 'בטוח? לחץ שוב. ההוצאה תימחק גם היא' : 'מחק קבלה') + '</button>';
+    }
+  });
+  return h;
+}
+
+/* ----- actions ----- */
+function rcSave(){
+  const d = rcDraft, M = rcEnsure();
+  const rate = rcRate(d), ot = rnum(d.total) || rcSum(d);
+  if (!(ot > 0)){ toast("חסר סכום לתשלום"); return; }
+  if (!(rate > 0)){ toast("הזן שער או כמה חויב בשקלים"); return; }
+  const wsh = rcFor ? rcEnsure().wish.find(w => w.id === rcFor) : null;
+  const base = d.manual ? [{n:(wsh ? wsh.name : "") || d.store || "קנייה", q:1, p:ot, t:ot, k:"l", inv:null}] : d.items;
+  const items = base.filter(x => x.n).map(x => Object.assign({}, x, {t:x.t * rate, p:x.p * rate, ot:x.t})), tot = Math.round(ot * rate * 100) / 100;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)){ toast("בחר תאריך"); return; }
+  if (!M.cats.some(c => c.id === d.cat)){ toast("בחר נושא"); return; }
+  homeMut(() => {
+    const id = uid();
+    M.receipts.push({id, date:d.date, store:d.store, total:tot, cat:d.cat, items, cur:d.cur, ot:d.cur === "ILS" ? undefined : ot, rate:d.cur === "ILS" ? undefined : rate});
+    if (d.cur !== "ILS"){ if (!M.rates) M.rates = {}; M.rates[d.cur] = rate; }
+    M.exps.push({id:uid(), amt:tot, cat:d.cat, note:(wsh ? wsh.name : "קבלה") + (d.store ? " · " + d.store : "") + (d.cur !== "ILS" ? " (" + fcur(ot, d.cur) + ")" : ""), date:d.date, rc:id});
+    items.forEach(l => { M.map[rkey(l.n)] = {inv:l.inv || null, k:l.k}; });
+    if (d.addStock) items.forEach(l => { const it = l.inv && home.items.find(i => i.id === l.inv); if (it) it.qty = (parseInt(it.qty, 10) || 0) + Math.max(1, Math.round(l.q)); });
+    rcDraft = null;
+    if (wsh){ wsh.bought = {date:d.date, total:tot, rc:id}; rcFor = null; app = "shop"; shopTab = "wish"; try { localStorage.setItem("app1", "shop"); } catch (e){} window.scrollTo(0, 0); }
+  });
+  toast(wsh ? "נרשם כנקנה · " + nis(tot) : "הקבלה נשמרה · " + nis(tot));
+}
+document.addEventListener("input", ev => {
+  const f = ev.target && ev.target.dataset && ev.target.dataset.f;
+  if (f && f.indexOf("wf.") === 0 && wf) wf[f.slice(3)] = ev.target.value;
+  if (f && f.indexOf("rc.") === 0 && rcDraft){ rcDraft[f.slice(3)] = ev.target.value; if (f === "rc.total" || f === "rc.rate" || f === "rc.ilsTotal"){ const el = $("rc-summary"); if (el) el.innerHTML = rcSummaryHtml(rcDraft); } }
+});
+document.addEventListener("submit", ev => {
+  const fm = ev.target.closest && ev.target.closest("form[data-form]");
+  if (fm && fm.dataset.form === "rcsave" && rcDraft){ ev.preventDefault(); rcSave(); }
+});
+document.addEventListener("change", ev => {
+  const el = ev.target; if (!el) return;
+  if (el.id === "rc-file"){ const fs = Array.prototype.slice.call(el.files || []); el.value = ""; if (fs.length) rcRun(fs); return; }
+  if (!rcDraft) return;
+  if (el.dataset.rcinv != null){ const l = rcDraft.items[+el.dataset.rcinv]; if (l) l.inv = el.value || null; return; }
+  if (el.dataset.rcline != null){
+    const l = rcDraft.items[+el.dataset.rcline]; if (!l) return;
+    l.t = rnum(el.value); l.p = l.q ? l.t / l.q : l.t; el.value = String(Math.round(l.t * 100) / 100);
+    const s = $("rc-summary"); if (s) s.innerHTML = rcSummaryHtml(rcDraft);
+  }
+});
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act.indexOf("rc-") !== 0) return;
+  if (act === "rc-abort"){ if (rcCtl) rcCtl.abort(); return; }
+  if (act === "rc-cancel"){ rcDraft = null; render(); return; }
+  if (act === "rc-cat" && rcDraft){ rcDraft.cat = id; render(); return; }
+  if (act === "rc-cur" && rcDraft){
+    const c = b.dataset.c, M2 = rcEnsure(); rcDraft.cur = c;
+    if (c !== "ILS"){ if (!rnum(rcDraft.rate)){ rcDraft.rate = M2.rates && M2.rates[c] ? String(M2.rates[c]) : ""; rcDraft.rateSrc = "saved"; } } 
+    render(); return;
+  }
+  if (act === "rc-stock" && rcDraft){ rcDraft.addStock = !rcDraft.addStock; render(); return; }
+  if (act === "rc-kind" && rcDraft){ const l = rcDraft.items[+b.dataset.i]; if (l) l.k = (l.k || "b") === "b" ? "l" : l.k === "l" ? "f" : "b"; render(); return; }
+  if (act === "rc-ldel" && rcDraft){ rcDraft.items.splice(+b.dataset.i, 1); render(); return; }
+  if (act === "rc-open"){ rcOpen = rcOpen === id ? null : id; rcDel = null; render(); return; }
+  if (act === "rc-del"){
+    if (rcDel !== id){ rcDel = id; render(); return; }
+    const M = rcEnsure();
+    homeMut(() => { M.receipts = M.receipts.filter(r => r.id !== id); M.exps = M.exps.filter(x => x.rc !== id); rcDel = null; rcOpen = null; });
+  }
+});
+
+/* hint the keyboard / dictation that text boxes expect Hebrew */
+document.addEventListener("focusin", ev => {
+  const t = ev.target;
+  if (t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && (t.type === "text" || !t.type)))){ if (!t.lang) t.lang = "he"; }
+});
+
+/* ---------- wish list: big purchases, outside the grocery list; buying one asks for a receipt ---------- */
+const WCATS = ["בית", "ריהוט", "כביסה", "אלקטרוניקה", "אחר"], WPRI = [["u", "דחוף"], ["s", "בקרוב"], ["l", "יום אחד"]];
+const funCat = () => { const c = MY().cats.find(x => x.grp === "fun"); return c ? c.id : ""; };
+function rcApplyWish(d){ const f = funCat(); if (f) d.cat = f; d.items.forEach(x => { if (x.k === "b") x.k = "l"; }); }
+function rcBanner(){
+  const w = rcEnsure().wish.find(x => x.id === rcFor); if (!w) return "";
+  return '<div class="card"><h2>קניתי: ' + esc(w.name) + '</h2><p class="muted" style="margin:6px 0 12px">העלה את הקבלה ואקרא ממנה את התאריך, המחיר והפירוט. ההוצאה תירשם במותרות ולא בקניות.</p>' +
+    (rcDraft || rcBusy ? '' : '<div class="btns"><button class="ghost" data-act="rc-manual">בלי קבלה, להזין ידנית</button><button class="link" data-act="rc-wcancel">ביטול</button></div>') + '</div>';
+}
+function mRcp(D, st, en){ return (rcFor ? rcBanner() : "") + mRcp0(D, st, en); }
+function wishForm(){
+  const f = wf;
+  return '<form class="card form" data-form="wish"><h2 class="full">' + (f.id ? 'עריכת פריט' : 'פריט חדש') + '</h2>' + mfld("wf", "name", "מה רוצים לקנות", f.name, {full:true}) +
+    '<div class="fld full"><label>נושא</label><div class="kinds">' + WCATS.map(c => gchip("wf-cat", 'data-c="' + c + '"', c, f.cat === c)).join("") + '</div></div>' +
+    mfld("wf", "price", "מחיר משוער (לא חובה)", f.price, {dec:true}) +
+    '<div class="fld full"><label>דחיפות</label><div class="kinds">' + WPRI.map(p => gchip("wf-pri", 'data-p="' + p[0] + '"', p[1], f.pri === p[0])).join("") + '</div></div>' +
+    mfld("wf", "note", "הערה או קישור (לא חובה)", f.note, {full:true}) +
+    '<div class="btns"><button class="cta" type="submit">שמור</button><button class="cta alt" type="button" data-act="wf-cancel">ביטול</button>' +
+    (f.id ? '<button class="cta bad" type="button" data-act="wf-del">' + (wishDel === f.id ? 'בטוח? לחץ שוב למחיקה' : 'מחק') + '</button>' : '') + '</div></form>';
+}
+function wishRow(w){
+  const p = rnum(w.price);
+  return '<div class="row"><div class="main"><button class="nm" data-act="wf-edit" data-id="' + w.id + '">' + esc(w.name) + '</button><div class="meta"><span>' + esc(w.cat || "אחר") + '</span>' + (p ? '<span>≈' + nis(p) + '</span>' : '') + (w.note ? '<span>' + esc(w.note) + '</span>' : '') + '</div></div>' +
+    '<div class="stk" style="flex-direction:column;gap:4px;align-items:stretch">' + (home.extras.some(e => e.wish === w.id && !e.done) ? '<span class="pill ok">ברשימת הקניות</span>' : '<button class="ghost add" data-act="wish-list" data-id="' + w.id + '">+ לרשימת הקניות</button>') + '<button class="ghost add" data-act="wish-bought" data-id="' + w.id + '">קניתי</button></div></div>';
+}
+function renderWish(){
+  const M = rcEnsure(), open = M.wish.filter(w => !w.bought), done = M.wish.filter(w => w.bought);
+  const est = open.reduce((a, w) => a + rnum(w.price), 0);
+  let h = wf ? wishForm() : "";
+  h += '<div class="card head"><div><h2>משאלות</h2><div class="muted">' + (open.length === 1 ? 'פריט אחד' : open.length + ' פריטים') + (est ? ' · ≈' + nis(est) + ' בסך הכול' : '') + '</div></div><button class="ghost" data-act="wf-new">+ פריט חדש</button></div>';
+  if (!open.length && !wf) h += '<div class="empty">אין עדיין משאלות. הוסף דברים כמו ארונית נעליים, מתלה כביסה או ספה. הרשימה הזו לא נכנסת לקניות ולא לתקציב.</div>';
+  WPRI.forEach(p => {
+    const arr = open.filter(w => (w.pri || "s") === p[0]); if (!arr.length) return;
+    h += '<div class="label">' + p[1] + '</div>' + arr.map(wishRow).join("");
+  });
+  if (done.length){
+    h += '<div class="label split"><span>נקנו (' + done.length + ')</span><span class="amt">' + nis(done.reduce((a, w) => a + w.bought.total, 0)) + '</span></div>';
+    done.slice().sort((a, b) => a.bought.date < b.bought.date ? 1 : -1).forEach(w => {
+      h += '<div class="row done"><div class="main"><div class="nm">' + esc(w.name) + '</div><div class="meta"><span>' + fmtDate(pdate(w.bought.date)) + '</span></div></div><span class="amt">' + nis(w.bought.total) + '</span></div>';
+    });
+  }
+  $("view").innerHTML = h;
+}
+function saveWish(){
+  const M = rcEnsure(), f = wf, name = String(f.name || "").trim();
+  if (!name){ toast("צריך לכתוב שם לפריט"); return; }
+  homeMut(() => {
+    const rec = {name, cat:f.cat || "אחר", price:String(f.price || "").trim(), note:String(f.note || "").trim(), pri:f.pri || "s"};
+    if (f.id){ const w = M.wish.find(x => x.id === f.id); if (w) Object.assign(w, rec); }
+    else M.wish.push(Object.assign({id:uid(), bought:null}, rec));
+    wf = null; wishDel = null;
+  });
+}
+document.addEventListener("submit", ev => {
+  const fm = ev.target.closest && ev.target.closest("form[data-form]");
+  if (fm && fm.dataset.form === "wish" && wf){ ev.preventDefault(); saveWish(); }
+});
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id, M = rcEnsure();
+  if (act === "wf-new"){ wf = {id:null, name:"", cat:"בית", price:"", note:"", pri:"s"}; wishDel = null; render(); window.scrollTo(0, 0); refocus("wf-name"); return; }
+  if (act === "wf-edit"){ const w = M.wish.find(x => x.id === id); if (w){ wf = {id:w.id, name:w.name, cat:w.cat, price:w.price || "", note:w.note || "", pri:w.pri || "s"}; wishDel = null; render(); window.scrollTo(0, 0); } return; }
+  if (act === "wf-cancel"){ wf = null; wishDel = null; render(); return; }
+  if (act === "wf-cat" && wf){ wf.cat = b.dataset.c; render(); return; }
+  if (act === "wf-pri" && wf){ wf.pri = b.dataset.p; render(); return; }
+  if (act === "wf-del" && wf){
+    if (wishDel !== wf.id){ wishDel = wf.id; render(); return; }
+    const wid = wf.id; homeMut(() => { M.wish = M.wish.filter(x => x.id !== wid); wf = null; wishDel = null; }); return;
+  }
+  if (act === "wish-list"){
+    const w = M.wish.find(x => x.id === id);
+    if (w && !home.extras.some(e => e.wish === id && !e.done)){ homeMut(() => { home.extras.push({id:uid(), name:w.name, done:false, wish:id}); }); toast("נוסף לרשימת הקניות"); }
+    return;
+  }
+  if (act === "wish-bought"){
+    rcFor = id; rcDraft = null; rcErr = ""; app = "money"; mTab = "rcp"; try { localStorage.setItem("app1", "money"); } catch (e){}
+    window.scrollTo(0, 0); render(); return;
+  }
+  if (act === "rc-wcancel"){ rcFor = null; app = "shop"; shopTab = "wish"; try { localStorage.setItem("app1", "shop"); } catch (e){} render(); return; }
+  if (act === "rc-manual"){
+    const w = M.wish.find(x => x.id === rcFor);
+    rcDraft = {store:"", date:ymd(todayDate()), total:w && rnum(w.price) ? String(rnum(w.price)) : "", cat:funCat(), items:[], addStock:false, cur:"ILS", ilsTotal:"", rate:"", rateSrc:"est", manual:true};
+    render(); return;
+  }
+});
+
+/* ---------- shopping + stock ---------- */
+function groups(list){
+  const g = new Map();
+  list.forEach(i => { const k = i.cat || "כללי"; if (!g.has(k)) g.set(k, []); g.get(k).push(i); });
+  return g;
+}
+function renderShop(){ if (shopTab === "buy") renderBuy(); else if (shopTab === "wish") renderWish(); else renderStock(); }
+
+function buyRow(it){
+  const n = needOf(it);
+  return '<div class="row'+(it.got?' done':'')+'"><button class="chk'+(it.got?' on':'')+'" data-act="s-got" data-id="'+it.id+'" aria-pressed="'+!!it.got+'" aria-label="'+esc(it.name)+' נקנה">'+(it.got?'✓':'')+'</button>' +
+    '<div class="main"><div class="nm">'+esc(it.name)+'</div><div class="meta"><span>לקנות <b class="num">'+n+'</b>'+(it.unit?' '+esc(it.unit):'')+'</span><span>יש '+it.qty+' מתוך '+it.want+'</span>'+priceTag(it)+'</div></div></div>';
+}
+function extraRow(e){
+  return '<div class="row'+(e.done?' done':'')+'"><button class="chk'+(e.done?' on':'')+'" data-act="x-got" data-id="'+e.id+'" aria-pressed="'+!!e.done+'" aria-label="'+esc(e.name)+' נקנה">'+(e.done?'✓':'')+'</button>' +
+    '<div class="main"><div class="nm">'+esc(e.name)+'</div></div>' +
+    '<button class="icon" data-act="x-del" data-id="'+e.id+'" aria-label="מחק מהרשימה">×</button></div>';
+}
+function renderBuy(){
+  const need = home.items.filter(i => needOf(i) > 0);
+  const gotN = need.filter(i => i.got).length + home.extras.filter(e => e.done).length;
+  let h = seedBanner() +
+    '<div class="card"><h2>רשימת קניות</h2><div class="muted">'+(need.length ? need.length+' מוצרים חסרים במלאי' : 'המלאי מלא')+(home.extras.length ? ' · '+home.extras.length+' נוספים' : '')+'</div>' +
+    '<form class="addrow" data-form="extra"><input id="x-new" data-f="x" type="text" autocomplete="off" enterkeyhint="done" placeholder="עוד משהו לקנות, חד פעמי" aria-label="פריט חד פעמי" value="'+esc(draft.x)+'"><button class="cta" type="submit">הוסף</button></form></div>';
+  h += buyEstimate();
+  if (!need.length && !home.extras.length) h += '<div class="empty">אין מה לקנות. כשתוריד כמות במלאי, המוצר יופיע כאן.</div>';
+  groups(need).forEach((arr, k) => { h += '<div class="label">'+esc(k)+'</div>'; arr.forEach(it => { h += buyRow(it); }); });
+  if (home.extras.length){ h += '<div class="label">פריטים נוספים</div>'; home.extras.forEach(e => { h += extraRow(e); }); }
+  if (gotN) h += '<button class="cta" data-act="s-finish">קניתי · עדכן מלאי ('+gotN+')</button>';
+  $("view").innerHTML = h;
+}
+function addExtra(){
+  const el = $("x-new"), t = (el ? el.value : draft.x).trim();
+  if (!t) return;
+  draft.x = "";
+  homeMut(() => home.extras.push({id:uid(), name:t, done:false}));
+  refocus("x-new");
+}
+
+function itemRow(it){
+  const n = needOf(it);
+  const pill = n > 0 ? (parseInt(it.qty, 10) === 0 ? '<span class="pill out">אזל</span>' : '<span class="pill warn">חסר '+n+'</span>') : '<span class="pill ok">מלא</span>';
+  return '<div class="row"><div class="main"><button class="nm" data-act="s-edit" data-id="'+it.id+'">'+esc(it.name)+'</button>' +
+    '<div class="meta">'+pill+'<span>רצוי '+it.want+(it.unit?' '+esc(it.unit):'')+'</span>'+priceTag(it)+'</div></div>' +
+    '<div class="stk"><button class="icon" data-act="s-dec" data-id="'+it.id+'" aria-label="הורד אחד: '+esc(it.name)+'">−</button>' +
+    '<span class="qty">'+it.qty+'</span>' +
+    '<button class="icon" data-act="s-inc" data-id="'+it.id+'" aria-label="הוסף אחד: '+esc(it.name)+'">+</button></div></div>';
+}
+function fld(k, label, val, num, full, list){
+  return '<div class="fld'+(full?' full':'')+'"><label for="f-'+k+'">'+label+'</label><input id="f-'+k+'" data-f="f.'+k+'" type="text"'+(num?' inputmode="numeric" pattern="[0-9]*"':'')+(list?' list="'+list+'"':'')+' autocomplete="off" value="'+esc(val)+'"></div>';
+}
+function stockFormHtml(){
+  const f = form, cats = [...new Set(home.items.map(i => i.cat || "כללי"))];
+  return '<form class="card form" data-form="item"><h2 class="full">'+(f.id ? 'עריכת מוצר' : 'מוצר חדש')+'</h2>' +
+    fld("name", "שם המוצר", f.name, false, true) +
+    fld("qty", "כמה יש עכשיו", f.qty, true) +
+    fld("want", "כמה אני רוצה שיהיה", f.want, true) +
+    fld("unit", "יחידה (לא חובה)", f.unit, false) +
+    fld("cat", "קטגוריה", f.cat, false, false, "cats") +
+    '<datalist id="cats">'+cats.map(c => '<option value="'+esc(c)+'">').join("")+'</datalist>' +
+    '<div class="btns"><button class="cta" type="submit">שמור</button><button class="cta alt" type="button" data-act="f-cancel">ביטול</button>' +
+    (f.id ? '<button class="cta bad" type="button" data-act="f-del">'+(f.confirmDel ? 'בטוח? לחץ שוב למחיקה' : 'מחק')+'</button>' : '') + '</div></form>';
+}
+function renderStock(){
+  const missing = home.items.filter(i => needOf(i) > 0).length;
+  let h = seedBanner();
+  if (form) h += stockFormHtml();
+  h += '<div class="card head"><div><h2>המלאי שלי</h2><div class="muted">'+home.items.length+' מוצרים · '+missing+' חסרים</div></div>' +
+    '<button class="ghost" data-act="s-new">+ מוצר חדש</button></div>';
+  if (!home.items.length) h += '<div class="empty">אין עדיין מוצרים. הוסף מוצרי מפתח וכמה אתה רוצה שיהיה מכל אחד.</div>';
+  const g = groups(home.items);
+  if (stockCat !== "all" && !g.has(stockCat)) stockCat = "all";
+  if (home.items.length){
+    const chip = (k, label, n, miss) => '<button class="catchip" data-act="cat" data-cat="'+esc(k)+'"'+(stockCat===k?' aria-current="true"':'')+'>'+esc(label)+' <span class="cnt">'+n+'</span>'+(miss ? '<span class="badge-n" aria-label="חסרים">'+miss+'</span>' : '')+'</button>';
+    h += '<div class="catbar" id="catbar" role="tablist" aria-label="קטגוריות">' + chip("all", "הכול", home.items.length, missing);
+    g.forEach((arr, k) => { h += chip(k, k, arr.length, arr.filter(i => needOf(i) > 0).length); });
+    h += '</div>';
+  }
+  g.forEach((arr, k) => {
+    if (stockCat !== "all" && stockCat !== k) return;
+    if (stockCat === "all") h += '<div class="label">'+esc(k)+'</div>';
+    arr.forEach(it => { h += itemRow(it); });
+  });
+  const old = document.getElementById("catbar"), sl = old ? old.scrollLeft : 0;
+  $("view").innerHTML = h;
+  const nb = document.getElementById("catbar"); if (nb) nb.scrollLeft = sl;
+}
+function saveItem(){
+  const f = form; if (!f) return;
+  const name = String(f.name || "").trim();
+  if (!name){ toast("צריך לכתוב שם למוצר"); return; }
+  const num = (v, d) => { const n = parseInt(v, 10); return isNaN(n) ? d : Math.max(0, n); };
+  const rec = {name, qty:num(f.qty, 0), want:num(f.want, 1), unit:String(f.unit || "").trim(), cat:String(f.cat || "").trim() || "כללי"};
+  homeMut(() => {
+    if (f.id){ const it = home.items.find(i => i.id === f.id); if (it) Object.assign(it, rec); }
+    else home.items.push(Object.assign({id:uid(), got:false}, rec));
+    form = null;
+  });
+}
+
+/* ---------- events ---------- */
+document.addEventListener("input", ev => {
+  const f = ev.target && ev.target.dataset && ev.target.dataset.f; if (!f) return;
+  if (f === "t") draft.t = ev.target.value;
+  else if (f === "x") draft.x = ev.target.value;
+  else if (f.indexOf("f.") === 0 && form) form[f.slice(2)] = ev.target.value;
+  else if (f.indexOf("g.") === 0 && tform) tform[f.slice(2)] = ev.target.value;
+});
+document.addEventListener("submit", ev => {
+  const fm = ev.target.closest && ev.target.closest("form[data-form]"); if (!fm) return;
+  ev.preventDefault();
+  const k = fm.dataset.form;
+  if (k === "quick") addQuick(); else if (k === "tform") saveTask(); else if (k === "extra") addExtra(); else if (k === "item") saveItem();
+});
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  const item = () => home.items.find(i => i.id === id);
+  if (act === "app"){ app = b.dataset.app; try { localStorage.setItem("app1", app); } catch(e){} window.scrollTo(0, 0); render(); return; }
+  if (act === "stab"){ shopTab = b.dataset.tab; form = null; window.scrollTo(0, 0); render(); return; }
+  if (act === "cat"){
+    stockCat = b.dataset.cat; render();
+    const a = document.querySelector('.catchip[aria-current="true"]');
+    if (a && a.scrollIntoView) a.scrollIntoView({inline:"center", block:"nearest"});
+    return;
+  }
+  if (act === "seed-ok"){ homeMut(() => { home.seeded = false; }); return; }
+  if (act === "t-toggle"){ homeMut(() => { const t = home.tasks.find(x => x.id === id); if (t) t.done = !t.done; }); return; }
+  if (act === "t-del"){ homeMut(() => { home.tasks = home.tasks.filter(x => x.id !== id); }); return; }
+  if (act === "t-clear"){ homeMut(() => { home.tasks = home.tasks.filter(x => !x.done); }); return; }
+  if (act === "s-got"){ homeMut(() => { const it = item(); if (it) it.got = !it.got; }); return; }
+  if (act === "x-got"){ homeMut(() => { const e = home.extras.find(x => x.id === id); if (e) e.done = !e.done; }); return; }
+  if (act === "x-del"){ homeMut(() => { home.extras = home.extras.filter(x => x.id !== id); }); return; }
+  if (act === "s-finish"){
+    homeMut(() => {
+      home.items.forEach(it => { if (it.got){ it.qty = Math.max(parseInt(it.qty, 10) || 0, parseInt(it.want, 10) || 0); it.got = false; } });
+      home.extras = home.extras.filter(e => !e.done);
+    });
+    toast("המלאי עודכן");
+    return;
+  }
+  if (act === "s-dec"){ homeMut(() => { const it = item(); if (it){ it.qty = Math.max(0, (parseInt(it.qty, 10) || 0) - 1); it.got = false; } }); return; }
+  if (act === "s-inc"){ homeMut(() => { const it = item(); if (it) it.qty = (parseInt(it.qty, 10) || 0) + 1; }); return; }
+  if (act === "s-edit"){
+    const it = item();
+    if (it){ form = {id:it.id, name:it.name, qty:String(it.qty), want:String(it.want), unit:it.unit || "", cat:it.cat || "", confirmDel:false}; render(); window.scrollTo(0, 0); }
+    return;
+  }
+  if (act === "s-new"){ form = {id:null, name:"", qty:"1", want:"1", unit:"", cat:(stockCat === "all" ? "" : stockCat), confirmDel:false}; render(); window.scrollTo(0, 0); refocus("f-name"); return; }
+  if (act === "f-cancel"){ form = null; render(); return; }
+  if (act === "f-del" && form){
+    if (!form.confirmDel){ form.confirmDel = true; render(); return; }
+    const fid = form.id;
+    homeMut(() => { home.items = home.items.filter(i => i.id !== fid); form = null; });
+    return;
+  }
+});
+
+/* ---------- planner: schedule, free time, task bank ---------- */
+const DAY_S = 8 * 60, DAY_E = 22 * 60;
+const tm = m => pad2(Math.floor(m / 60)) + ":" + pad2(m % 60);
+const hm = s => { const p = /^(\d{1,2}):(\d{2})$/.exec(String(s || "")); return p && +p[1] < 24 && +p[2] < 60 ? +p[1] * 60 + +p[2] : null; };
+const fdur = m => m < 60 ? m + " דק׳" : Math.floor(m / 60) + " ש׳" + (m % 60 ? " " + (m % 60) + " דק׳" : "");
+function ensurePlan(){ if (!home.days || typeof home.days !== "object") home.days = {}; if (!Array.isArray(home.plan)) home.plan = []; if (!Array.isArray(home.fixed)) home.fixed = []; }
+ensurePlan();
+let pDay = "", pf = null, pfDel = "", dict = null, dictState = "idle";
+
+function stepsOf(t){
+  const d = Math.max(5, parseInt(t.dur, 10) || 30);
+  return (Array.isArray(t.steps) && t.steps.length) ? t.steps.map(s => ({t:s.t, m:Math.max(1, +s.m || 5), w:Math.max(0, +s.w || 0)})) : [{t:"", m:d, w:0}];
+}
+/* day types: office (09:00-17:30 by default), field (any hours, may end the next day), off. Sun-Thu are office days unless changed. */
+const TL = {office:"משרד", field:"אימון", off:"חופש"};
+function dayInfo(ds){
+  const o = home.days && home.days[ds];
+  if (o && o.t) return {t:o.t, s:o.s != null ? o.s : 540, e:o.e != null ? o.e : 1050, lodge:o.lodge || ""};
+  return pdate(ds).getDay() <= 4 ? {t:"office", s:540, e:1050} : {t:"off", s:540, e:1050};
+}
+function workOn(ds){
+  const out = [], i = dayInfo(ds), pv = dayInfo(ymd(addDays(pdate(ds), -1)));
+  if (i.t !== "off") out.push(i.e > i.s ? [i.s, i.e] : [i.s, 1440]);
+  if (pv.t === "field" && pv.e <= pv.s && pv.e > 0) out.push([0, pv.e]);
+  return out;
+}
+function bankTasks(T){
+  return home.tasks.filter(t => { const k = kindOf(t); return (k === "once" || k === "weekly" || k === "monthly" || k === "yearly") && !taskDone(t, taskInfo(t, T), T) && !home.plan.some(b => b.tid === t.id && !b.done); })
+    .sort((a, b) => (taskInfo(a, T).sched ? taskInfo(a, T).sched.getTime() : 9e15) - (taskInfo(b, T).sched ? taskInfo(b, T).sched.getTime() : 9e15));
+}
+function dayCard(ds){
+  const inf = dayInfo(ds);
+  return '<div class="card"><div class="label split" style="padding:0 0 8px"><span>סוג היום</span></div><div class="kinds">' + [["office", "משרד"], ["field", "אימון"], ["off", "חופש"]].map(([k, l]) => gchip("d-type", 'data-t="' + k + '"', l, inf.t === k)).join("") + '</div>' +
+    (inf.t === "off" ? '' : '<div class="form" style="margin-top:10px"><div class="fld"><label for="d-s">התחלת עבודה</label><input id="d-s" data-f="dd.s" type="time" value="' + tm(inf.s) + '"></div><div class="fld"><label for="d-e">סיום עבודה</label><input id="d-e" data-f="dd.e" type="time" value="' + tm(inf.e) + '"></div></div>' + (inf.e <= inf.s ? '<div class="muted" style="font-size:13px;margin-top:6px">הסיום ביום שאחרי</div>' : '')) + '</div>';
+}
+function busyOn(ds){
+  const d = pdate(ds), out = [];
+  home.fixed.forEach(f => { if (f.days.indexOf(d.getDay()) >= 0) out.push([f.s, f.e]); });
+  { const cg = typeof commuteMin === "function" ? commuteMin(ds, "go") : 0, cb = typeof commuteMin === "function" ? commuteMin(ds, "back") : 0; workOn(ds).forEach(w => out.push([Math.max(0, w[0] - (w[0] > 0 ? cg : 0)), w[1]])); if (typeof backTrip === "function"){ const bt = backTrip(ds); if (bt) out.push([bt[0], bt[1]]); } }
+  home.plan.forEach(b => { if (b.d === ds && b.st !== "cancel") out.push([b.s, b.s + b.m]); });
+  const li = home.days && home.days[ds], lp = home.days && home.days[ymd(addDays(d, -1))], ii = dayInfo(ds);
+  if (li && li.lodge){ const st = ii.t === "off" ? DAY_S : (ii.e > ii.s ? ii.e : DAY_E); if (st < DAY_E) out.push([st, DAY_E]); }
+  if (lp && lp.lodge && ii.t !== "off" && ii.s > DAY_S) out.push([0, ii.s]);
+  return out.sort((a, b) => a[0] - b[0]);
+}
+function gapsOn(ds, from){
+  let cur = Math.max(DAY_S, from || 0); const g = [];
+  busyOn(ds).forEach(([s, e]) => { if (s > cur) g.push([cur, Math.min(s, DAY_E)]); cur = Math.max(cur, e); });
+  if (cur < DAY_E) g.push([cur, DAY_E]);
+  return g.filter(x => x[1] - x[0] >= 1);
+}
+function freeSlotOn(ds, m, from){
+  for (const g of gapsOn(ds, from)){ const s = Math.ceil(g[0] / 5) * 5; if (g[1] - s >= m) return s; }
+  return null;
+}
+function daysFor(a, b, weekdaysOnly){
+  const wk = [], rs = [];
+  for (let d = a; diffDays(d, b) >= 0; d = addDays(d, 1)) (dayInfo(ymd(d)).t === "off" ? rs : wk).push(ymd(d));
+  return weekdaysOnly ? wk : wk.concat(rs);
+}
+function nowMin(){ const n = new Date(); return Math.ceil((n.getHours() * 60 + n.getMinutes() + 5) / 15) * 15; }
+/* places every step of one task; returns number of blocks, or 0 and leaves nothing behind */
+function placeTask(t, days, pin){
+  const steps = stepsOf(t), made = [], ts = ymd(todayDate()), nm = nowMin();
+  let di = 0, from = 0;
+  for (let i = 0; i < steps.length; i++){
+    const st = steps[i]; let placed = false;
+    while (di < days.length){
+      const ds = days[di], lo = Math.max(from, ds === ts ? nm : 0);
+      let s;
+      if (pin && i === 0){
+        if (pin.d !== ds){ di++; continue; }
+        s = pin.s;
+        if (busyOn(ds).some(([a, b]) => s < b && s + st.m > a)) s = null;
+      } else s = freeSlotOn(ds, st.m, lo);
+      if (s == null){ di++; from = 0; continue; }
+      const b = {id:uid(), tid:t.id, label:st.t || t.text, d:ds, s, m:st.m, step:steps.length > 1 ? i : null, kind:"task", done:false};
+      home.plan.push(b); made.push(b);
+      from = s + st.m + st.w; placed = true; break;
+    }
+    if (!placed){ const ids = made.map(x => x.id); home.plan = home.plan.filter(x => ids.indexOf(x.id) < 0); return 0; }
+  }
+  return made.length;
+}
+function autoPlan(ws, only, force){
+  ensurePlan();
+  const T = todayDate(), we = addDays(ws, 6), a = diffDays(ws, T) > 0 ? T : ws;
+  const cands = [];
+  home.tasks.forEach(t => {
+    if (only && only.indexOf(t.id) < 0) return;
+    if (home.plan.some(b => b.tid === t.id && !b.done)) return;
+    const k = kindOf(t), inf = taskInfo(t, T);
+    if (k === "daily" || taskDone(t, inf, T)) return;
+    let dl = null, bank = false, pref = null;
+    if (k === "once"){ if (t.due) dl = pdate(t.due); else bank = true; }
+    else if (k === "weekly"){ if (t.wday != null && t.wday !== ""){ dl = addDays(weekStart(ws), +t.wday); pref = ymd(dl); } else dl = we; }
+    else if (inf.sched) dl = inf.sched; else return;
+    if (dl && diffDays(we, dl) > 0){ if (force) dl = we; else return; }
+    if (dl && diffDays(a, dl) < 0) dl = addDays(a, 2);
+    if (dl && diffDays(we, dl) > 0) dl = we;
+    cands.push({t, dl, bank, pref});
+  });
+  cands.sort((x, y) => (x.bank ? 1 : 0) - (y.bank ? 1 : 0) || (x.dl && y.dl ? x.dl - y.dl : 0));
+  let n = 0, miss = 0, bk = 0;
+  cands.forEach(c => {
+    if (c.bank && !force && bk >= 6){ return; }
+    const days = daysFor(a, c.bank ? we : c.dl, c.bank && !force);
+    if (c.pref && days.indexOf(c.pref) > 0){ days.splice(days.indexOf(c.pref), 1); days.unshift(c.pref); }
+    const r = days.length ? placeTask(c.t, days) : 0;
+    if (r){ n++; if (c.bank) bk++; } else miss++;
+  });
+  return {n, miss};
+}
+function afterAdd(made, evs){
+  ensurePlan();
+  const T = todayDate(), ts = ymd(T), ws0 = weekStart(T);
+  let n = 0, miss = 0;
+  evs.forEach(e => {
+    const s = hm(e.start), en = hm(e.end); if (s == null || en == null || en <= s) return;
+    if (e.date) home.plan.push({id:uid(), tid:null, label:e.text, d:e.date, s, m:en - s, step:null, kind:"event", done:false});
+    else if (e.days && e.days.length) home.fixed.push({id:uid(), label:e.text, days:e.days, s, e:en});
+  });
+  const pinned = new Set();
+  made.forEach(t => {
+    if (!t.at || hm(t.at) == null) return;
+    const k = kindOf(t); let ds = null;
+    if (k === "once") ds = t.due || ts;
+    else if (k === "weekly") ds = (t.wday != null && t.wday !== "") ? ymd(addDays(ws0, +t.wday)) : ts;
+    if (ds && placeTask(t, [ds], {d:ds, s:hm(t.at)})){ n++; pinned.add(t.id); }
+  });
+  const rest = made.filter(t => !pinned.has(t.id) && kindOf(t) !== "daily").map(t => t.id);
+  const r = autoPlan(ws0, rest); n += r.n; miss += r.miss;
+  taskTab = "plan"; pDay = "";
+  if (n) toast("שובצו " + n + " משימות בלוז");
+  if (miss) toast(miss + " לא נכנסו השבוע. אפשר לשבץ מהבנק");
+}
+function blockRow(b){
+  const t = b.tid ? home.tasks.find(x => x.id === b.tid) : null;
+  const ev = b.kind === "event";
+  const stepTag = b.step != null && t ? ' · שלב ' + (b.step + 1) + ' מתוך ' + stepsOf(t).length : "";
+  return '<div class="row' + (b.done || b.st === "cancel" ? ' done' : '') + (ev ? ' fx' : '') + '">' +
+    (ev ? '' : '<button class="chk' + (b.done ? ' on' : '') + '" data-act="p-done" data-id="' + b.id + '" aria-pressed="' + !!b.done + '" aria-label="סמן כבוצע">' + (b.done ? '✓' : '') + '</button>') +
+    '<div class="main"><div class="nm">' + esc(b.label) + '</div><div class="meta"><span class="amt">' + tm(b.s) + '–' + tm(b.s + b.m) + '</span><span>' + fdur(b.m) + stepTag + '</span>' + (ev ? '<span class="pill">אירוע</span>' : '') + '</div></div>' +
+    '<button class="icon" data-act="p-del" data-id="' + b.id + '" aria-label="הסר מהלוז">×</button></div>';
+}
+function todayPlanHtml(ts){
+  const bs = home.plan.filter(b => b.d === ts).sort((a, b) => a.s - b.s);
+  if (!bs.length) return "";
+  return '<div class="label split"><span>הלוז להיום</span><button class="link" data-act="ttab" data-tab="plan">פתח לוז</button></div>' + bs.map(blockRow).join("");
+}
+function pfHtml(){
+  const f = pf;
+  return '<div class="card form"><h2 class="full">אירוע קבוע</h2>' +
+    '<div class="fld full"><label for="pf-label">שם (עבודה, חוג, ארוחת ערב)</label><input id="pf-label" data-f="pf.label" type="text" autocomplete="off" value="' + esc(f.label) + '"></div>' +
+    '<div class="fld full"><label>ימים</label><div class="kinds">' + DAYN.map((n, i) => gchip("pf-day", 'data-i="' + i + '"', "יום " + n, f.days.indexOf(i) >= 0)).join("") + '</div></div>' +
+    '<div class="fld"><label for="pf-s">התחלה</label><input id="pf-s" data-f="pf.s" type="time" value="' + esc(f.s) + '"></div>' +
+    '<div class="fld"><label for="pf-e">סיום</label><input id="pf-e" data-f="pf.e" type="time" value="' + esc(f.e) + '"></div>' +
+    '<div class="btns"><button class="cta" data-act="pf-save">שמור</button><button class="cta alt" data-act="pf-cancel">ביטול</button></div></div>';
+}
+function viewPlan(T){
+  const d = pDay ? pdate(pDay) : T, ds = ymd(d), ws = weekStart(d), ts = ymd(T), nm = nowMin();
+  let h = '<div class="card"><div class="daybar"><button class="ghost" data-act="p-nav" data-d="-1" aria-label="יום קודם">→</button><div class="mid"><div class="num sm">יום ' + DAYF[d.getDay()] + ' · ' + fmtDate(d) + '</div><small>' + (ds === ts ? 'היום' : '&nbsp;') + '</small></div><button class="ghost" data-act="p-nav" data-d="1" aria-label="יום הבא">←</button></div>' +
+    '<div class="btns" style="margin-top:12px"><button class="cta" data-act="p-auto">שבץ את השבוע</button><button class="cta alt" data-act="p-clear">נקה שיבוץ</button></div>' +
+    '<div class="links"><button class="link" data-act="pf-open">+ אירוע קבוע</button><button class="link" data-act="talk-open">דבר חופשי</button>' + (ds !== ts ? '<button class="link" data-act="p-today">חזרה להיום</button>' : '') + '</div></div>';
+  h += dayCard(ds);
+  if (pf) h += pfHtml();
+  const items = [];
+  home.fixed.forEach(f => { if (f.days.indexOf(d.getDay()) >= 0) items.push({s:f.s, e:f.e, f}); });
+  workOn(ds).forEach(w => items.push({s:w[0], e:w[1], w:true}));
+  home.plan.filter(b => b.d === ds).forEach(b => items.push({s:b.s, e:b.s + b.m, b}));
+  items.sort((a, b) => a.s - b.s);
+  const gap = (s, e) => {
+    const st = Math.ceil((ds === ts ? Math.max(s, nm) : s) / 5) * 5, len = e - st;
+    if (len < 20) return "";
+    const at = ' data-d="' + ds + '" data-s="' + st + '"';
+    let g = '<div class="gap" style="flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between;gap:10px"><span class="amt">' + tm(st) + '–' + tm(e) + '</span><span>פנוי · ' + fdur(len) + '</span></div><div class="kinds">';
+    bankTasks(T).filter(t => (t.dur || 30) <= len).slice(0, 3).forEach(t => { g += '<button class="catchip" data-act="p-fit" data-id="' + t.id + '"' + at + '>' + esc(t.text) + ' · ' + fdur(t.dur || 30) + '</button>'; });
+    [["אימון", 45], ["ריצה", 40], ["טיפוס", 90]].filter(x => x[1] <= len).forEach(x => { g += '<button class="catchip" data-act="p-fit" data-label="' + x[0] + '" data-m="' + x[1] + '"' + at + '>+ ' + x[0] + ' ' + x[1] + '</button>'; });
+    return g + '</div></div>';
+  };
+  let cur = DAY_S, rows = "";
+  items.forEach(it => {
+    rows += gap(cur, it.s);
+    if (it.f) rows += '<div class="row fx"><div class="main"><div class="nm">' + esc(it.f.label) + '</div><div class="meta"><span class="amt">' + tm(it.s) + '–' + tm(it.e) + '</span><span class="pill">קבוע</span></div></div><button class="icon" data-act="pf-del" data-id="' + it.f.id + '" aria-label="מחק אירוע קבוע">' + (pfDel === it.f.id ? '?' : '×') + '</button></div>';
+    else if (it.w) rows += '<div class="row fx"><div class="main"><div class="nm">עבודה · ' + TL[dayInfo(ds).t] + '</div><div class="meta"><span class="amt">' + tm(it.s) + '–' + tm(it.e) + '</span></div></div></div>';
+    else rows += blockRow(it.b);
+    cur = Math.max(cur, it.e);
+  });
+  rows += gap(cur, DAY_E);
+  h += '<div class="label">סדר היום</div>' + (rows || '<div class="empty">אין כלום בלוז ליום הזה. אפשר לשבץ אוטומטית או לדבר חופשי.</div>');
+  if (pfDel) h += '<div class="muted" style="font-size:13px">לחץ שוב על ? כדי למחוק את האירוע הקבוע מכל הימים.</div>';
+  h += '<div class="label">השבוע</div>';
+  for (let i = 0; i < 7; i++){
+    const di = addDays(ws, i), dsi = ymd(di);
+    const n = home.plan.filter(b => b.d === dsi && b.kind !== "event").length;
+    const free = gapsOn(dsi).reduce((a, g) => a + g[1] - g[0], 0);
+    h += '<button class="row wkrow' + (dsi === ds ? ' cur' : '') + '" data-act="p-go" data-d="' + dsi + '"><div class="main"><span class="nm">יום ' + DAYF[i] + ' · ' + di.getDate() + (dsi === ts ? ' · היום' : '') + '</span><div class="meta"><span class="pill">' + TL[dayInfo(dsi).t] + '</span><span>' + n + ' משימות בלוז</span><span>פנוי ' + fdur(free) + '</span></div></div></button>';
+  }
+  const bank = home.tasks.filter(t => { const k = kindOf(t); return (k === "once" || k === "weekly" || k === "monthly" || k === "yearly") && !taskDone(t, taskInfo(t, T), T) && !home.plan.some(b => b.tid === t.id && !b.done); });
+  h += '<div class="label">בנק משימות (' + bank.length + ')</div>';
+  h += bank.length ? bank.slice(0, 30).map(t => '<div class="row"><div class="main"><button class="nm" data-act="tk-edit" data-id="' + t.id + '">' + esc(t.text) + '</button><div class="meta"><span class="pill">' + fdur(t.dur || 30) + '</span><span>' + esc(taskInfo(t, T).label || KIND_L[kindOf(t)]) + '</span><span>' + esc(areaOf(t)) + '</span></div></div><button class="ghost" data-act="p-place" data-id="' + t.id + '">שבץ</button></div>').join("") : '<div class="empty">כל המשימות שובצו או בוצעו.</div>';
+  return h;
+}
+
+/* dictation (the viewer's microphone, through the dictation capability) */
+async function initDict(){
+  try {
+    const cl = window.claude; dict = cl && cl.use ? await cl.use("dictation") : null;
+    if (!dict) return;
+    dict.onFinal(({text}) => { if (talk){ talk.text = ((talk.text || "") + " " + text).trim(); talk.partial = ""; render(); } });
+    dict.onPartial(({text}) => { if (talk){ talk.partial = text; const el = $("dict-partial"); if (el) el.textContent = text; } });
+    dict.onState(({state}) => { dictState = state; if (talk) render(); });
+    if (talk) render();
+  } catch (e){ dict = null; }
+}
+
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act === "talk-mic"){
+    if (!dict) return;
+    if (dictState === "listening"){ dict.stop(); return; }
+    const el = $("talk-text"); if (talk && el) talk.text = el.value;
+    dict.start().catch(e => { if (e && e.code === "not_granted") toast("לא אושר שימוש במיקרופון. אפשר לכתוב."); });
+    return;
+  }
+  if (act === "p-nav"){ const T = todayDate(), nd = addDays(pDay ? pdate(pDay) : T, +b.dataset.d); pDay = ymd(nd) === ymd(T) ? "" : ymd(nd); render(); return; }
+  if (act === "p-go"){ pDay = b.dataset.d === ymd(todayDate()) ? "" : b.dataset.d; render(); window.scrollTo(0, 0); return; }
+  if (act === "p-today"){ pDay = ""; render(); return; }
+  if (act === "p-auto"){
+    const T = todayDate(), ws = weekStart(pDay ? pdate(pDay) : T); let r = {n:0, miss:0};
+    homeMut(() => { r = autoPlan(ws, null); });
+    toast(r.n ? "שובצו " + r.n + " משימות" : "אין מה לשבץ השבוע");
+    if (r.miss) toast(r.miss + " לא נכנסו, אפשר להוסיף זמן פנוי");
+    return;
+  }
+  if (act === "p-clear"){
+    const T = todayDate(), ws = weekStart(pDay ? pdate(pDay) : T), a = ymd(ws), z = ymd(addDays(ws, 6));
+    homeMut(() => { home.plan = home.plan.filter(x => x.kind === "event" || x.done || x.d < a || x.d > z); });
+    toast("השיבוץ של השבוע נוקה"); return;
+  }
+  if (act === "p-place"){
+    const T = todayDate(), ws = weekStart(pDay ? pdate(pDay) : T); let r = {n:0, miss:0};
+    homeMut(() => { r = autoPlan(ws, [id], true); });
+    toast(r.n ? "שובץ בלוז" : "אין מקום פנוי השבוע"); return;
+  }
+  if (act === "p-del"){ homeMut(() => { home.plan = home.plan.filter(x => x.id !== id); }); return; }
+  if (act === "p-done"){
+    homeMut(() => {
+      const bl = home.plan.find(x => x.id === id); if (!bl) return;
+      bl.done = !bl.done;
+      const t = bl.tid ? home.tasks.find(x => x.id === bl.tid) : null;
+      if (t && kindOf(t) !== "daily"){
+        const alld = home.plan.filter(x => x.tid === t.id).every(x => x.done), T = todayDate();
+        if (alld !== taskDone(t, taskInfo(t, T), T)) toggleTask(t);
+      }
+    });
+    return;
+  }
+  if (act === "pf-open"){ pf = {label:"", days:[0, 1, 2, 3, 4], s:"09:00", e:"17:00"}; render(); refocus("pf-label"); return; }
+  if (act === "pf-cancel"){ pf = null; render(); return; }
+  if (act === "pf-day" && pf){ const i = +b.dataset.i, k = pf.days.indexOf(i); if (k >= 0) pf.days.splice(k, 1); else pf.days.push(i); render(); return; }
+  if (act === "pf-save" && pf){
+    const s = hm(pf.s), e = hm(pf.e), label = String(pf.label || "").trim();
+    if (!label){ toast("צריך שם"); return; }
+    if (!pf.days.length){ toast("בחר לפחות יום אחד"); return; }
+    if (s == null || e == null || e <= s){ toast("שעת הסיום צריכה להיות אחרי ההתחלה"); return; }
+    const rec = {id:uid(), label, days:pf.days.slice().sort(), s, e};
+    homeMut(() => { home.fixed.push(rec); pf = null; });
+    return;
+  }
+  if (act === "pf-del"){
+    if (pfDel !== id){ pfDel = id; render(); return; }
+    pfDel = ""; homeMut(() => { home.fixed = home.fixed.filter(x => x.id !== id); });
+    return;
+  }
+});
+document.addEventListener("input", ev => {
+  const f = ev.target && ev.target.dataset && ev.target.dataset.f;
+  if (f && f.indexOf("pf.") === 0 && pf) pf[f.slice(3)] = ev.target.value;
+});
+
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act === "d-type"){
+    const ds = pDay || ymd(todayDate()), cur = dayInfo(ds), t = b.dataset.t;
+    homeMut(() => { home.days[ds] = t === "off" ? {t} : t === "office" ? {t, s:540, e:1050} : {t, s:cur.t === "field" ? cur.s : 480, e:cur.t === "field" ? cur.e : 1020}; });
+    return;
+  }
+  if (act === "p-fit"){
+    const ds = b.dataset.d, s = +b.dataset.s; let ok = false;
+    homeMut(() => {
+      if (id){ const t = home.tasks.find(x => x.id === id); ok = !!(t && placeTask(t, [ds], {d:ds, s})); }
+      else { const m = +b.dataset.m; home.plan.push({id:uid(), tid:null, label:b.dataset.label, d:ds, s, m, step:null, kind:"task", done:false}); ok = true; }
+    });
+    toast(ok ? "שובץ בלוז" : "המשימה לא נכנסה בחלון הזה");
+  }
+});
+document.addEventListener("change", ev => {
+  const f = ev.target && ev.target.dataset && ev.target.dataset.f;
+  if (!f || f.indexOf("dd.") !== 0) return;
+  const v = hm(ev.target.value); if (v == null) return;
+  const ds = pDay || ymd(todayDate()), o = Object.assign({}, dayInfo(ds));
+  o[f.slice(3)] = v;
+  homeMut(() => { home.days[ds] = o; });
+});
+
+render();
+initDb();
+initHome();
+initDict();
+</script>
+
+</body></html>
