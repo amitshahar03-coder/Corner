@@ -1,6 +1,6 @@
 /* ====== עוזר אישי: תכנון שבוע, עבודה וזמן פנוי ====== */
 let aDay = "", aMsg = "", aBusy = false, aForm = null, aEdit = "";
-TL.field = "אימון";
+TL.field = "שטח";
 const PAY_DEF = {base:9826, rateDiv:182, recup:189.63, meal:990, giftAmt:700, giftMonths:"2,8", minHours:180, travelDay:100, travelFixed:1500, bonus:500, lodgeOk:100, lodgeSelf:200, breakMin:30, dayHours:8.5, thuHours:8, ot1Hours:2, creditPoints:4.25, pointValue:242, pensionPct:6, studyPct:0, exemptMonthly:0, regionPct:0, regionCeil:0};
 function PY(){
   if (!home.pay || typeof home.pay !== "object") home.pay = {};
@@ -60,15 +60,15 @@ function payHtml(){
   const cyc = home.money && home.money.cycles && home.money.cycles[key];
   const line = (l, v, sub) => '<div class="row"><div class="main"><div class="nm">' + l + '</div>' + (sub ? '<div class="meta"><span>' + sub + '</span></div>' : '') + '</div><div class="amt" style="font-weight:700">' + v + '</div></div>';
   let h = '<div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px">' +
-    '<button class="catchip" data-act="as-pm-prev">→ חודש קודם</button><div style="text-align:center"><div style="font-weight:800">עבודה ב' + MONTHS[m] + ' ' + y + '</div><div class="muted" style="font-size:12px">' + c.field + ' ימי אימון · ' + c.days.length + ' ימי עבודה</div></div><button class="catchip" data-act="as-pm-next">חודש הבא ←</button></div>';
+    '<button class="catchip" data-act="as-pm-prev">→ חודש קודם</button><div style="text-align:center"><div style="font-weight:800">עבודה ב' + MONTHS[m] + ' ' + y + '</div><div class="muted" style="font-size:12px">' + c.field + ' ימי שטח · ' + c.days.length + ' ימי עבודה</div></div><button class="catchip" data-act="as-pm-next">חודש הבא ←</button></div>';
   h += '<div class="card"><div class="muted">נטו צפוי · ישולם ב-' + pd + '.' + (nm + 1) + '.' + ny + '</div><div style="font-size:34px;font-weight:800;margin:4px 0">' + shek(N.net) + '</div><div class="muted">ברוטו ' + shek(c.sum) + ' · ניכויים ' + Math.round(N.eff * 100) + '%</div>' +
     '<div class="muted">' + hrs(c.total) + ' שעות · ' + c.days.length + ' ימי עבודה' + (c.absH > .01 ? ' · חוסר ' + hrs(c.absH) + ' ש׳ (−' + shek(c.absPay) + ')' : '') + '</div></div>';
-  if (!c.field) h += '<div class="card muted" style="font-size:13px">אין ימי אימון מסומנים ב' + MONTHS[m] + '. ימים שלא ערכת בעוזר נספרים כמשרד 09:00–17:30 (א׳–ה׳).</div>';
+  if (!c.field) h += '<div class="card muted" style="font-size:13px">אין ימי שטח מסומנים ב' + MONTHS[m] + '. ימים שלא ערכת בעוזר נספרים כמשרד 09:00–17:30 (א׳–ה׳).</div>';
   h += '<div class="card"><div class="label split" style="padding:0 0 6px"><span>פירוט</span><span class="pill">שעתי ₪' + c.rate.toFixed(2) + '</span></div>' +
     line('משכורת (גלובלי)', shek(PY().base)) + (c.absH > .01 ? line('שעות היעדרות', '−' + shek(c.absPay), hrs(c.absH) + ' ש׳ × ' + c.rate.toFixed(2) + ' (ימים מתחת ל-' + PY().dayHours + ' ש׳, ביום ה׳ ' + PY().thuHours + ')') : '') +
     (c.o1 ? line('נוספות 125%', shek(c.pay1), hrs(c.o1) + ' ש׳ × ₪' + (c.rate * 1.25).toFixed(2)) : '') +
     (c.o2 ? line('נוספות 150%', shek(c.pay2), hrs(c.o2) + ' ש׳ × ₪' + (c.rate * 1.5).toFixed(2)) : '') +
-    line('ימי אימון', shek(c.travel), c.field + ' ימי אימון × ' + shek(p.travelDay)) +
+    line('ימי שטח', shek(c.travel), c.field + ' ימי שטח × ' + shek(p.travelDay)) +
     line('נסיעות קבועות', shek(c.fixed)) + line('אי תחרות', shek(c.bonus)) + line('דמי הבראה', shek(c.recup), 'חלק חודשי') + (c.gift ? line('מתנת חג', shek(c.gift)) : '') +
     (c.lodging ? line('לינה', shek(c.lodging), c.lOk + ' סודרה · ' + c.lSelf + ' לא סודרה') : '') +
     '<div class="row" style="border-top:2px solid var(--line)"><div class="main"><div class="nm">סה״כ</div></div><div class="amt" style="font-weight:800">' + shek(c.sum) + '</div></div></div>';
@@ -78,13 +78,13 @@ function payHtml(){
     line('ביטוח לאומי', '−' + shek(N.ni)) + line('ביטוח בריאות', '−' + shek(N.health)) +
     line('פנסיה (עובד)', '−' + shek(N.pension), p.pensionPct + '% מ-' + shek(c.pensionable) + ' (בסיס + אי תחרות + הבראה)') + (N.study ? line('קרן השתלמות', '−' + shek(N.study), p.studyPct + '%') : '') +
     '<div class="row" style="border-top:2px solid var(--line)"><div class="main"><div class="nm">נטו</div></div><div class="amt" style="font-weight:800">' + shek(N.net) + '</div></div>' +
-    '<div class="muted" style="font-size:12px;margin-top:6px">הערכה לפי נתוני 2026, לא מחליפה תלוש. לא הוחלה הטבת יישוב מוטב; תוספות ימי אימון, נסיעות ולינה נחשבות חייבות במס אלא אם הוגדר סכום פטור בהגדרות.</div></div>';
+    '<div class="muted" style="font-size:12px;margin-top:6px">הערכה לפי נתוני 2026, לא מחליפה תלוש. לא הוחלה הטבת יישוב מוטב; תוספות ימי שטח, נסיעות ולינה נחשבות חייבות במס אלא אם הוגדר סכום פטור בהגדרות.</div></div>';
   h += '<div class="card"><div class="label" style="padding:0 0 6px">חלוקת תקציב</div><div class="muted" style="margin-bottom:8px">מחזור התקציב שמתחיל ב-' + pd + '.' + (nm + 1) + '.' + ny + (cyc && cyc.incomeSet ? ' · הכנסה מוגדרת כעת: ' + shek(cyc.income) : '') + '</div>' +
     '<button class="catchip" data-act="as-budget" style="background:var(--accent);color:var(--accent-ink)">קבע נטו ' + shek(N.net) + ' כהכנסה במחזור הזה</button> <button class="catchip" data-act="as-tobudget">לחלוקה של המחזור הזה</button></div>';
   const fld = (k, l) => '<div class="fld"><label>' + l + '</label><input type="number" step="any" data-asp="' + k + '" value="' + p[k] + '"></div>';
   h += '<details class="card"><summary style="font-weight:700">⚙️ הגדרות שכר</summary><div class="form" style="margin-top:10px">' +
     fld('base', 'משכורת גלובלית (₪)') + fld('rateDiv', 'מחלק לשעתי (בסיס ÷)') + fld('dayHours', 'שעות תקן ליום (א׳–ד׳, אחרי הפסקה)') + fld('thuHours', 'שעות תקן ביום ה׳') + fld('recup', 'דמי הבראה חודשי (₪)') + fld('meal', 'שווי ארוחות (₪, למס בלבד)') + fld('giftAmt', 'מתנת חג (₪)') + fld('ot1Hours', 'שעות ב-125% (אחריהן 150%)') +
-    fld('travelDay', 'תוספת ליום אימון (₪)') + fld('travelFixed', 'נסיעות קבועות (₪)') + fld('bonus', 'אי תחרות (₪)') +
+    fld('travelDay', 'תוספת ליום שטח (₪)') + fld('travelFixed', 'נסיעות קבועות (₪)') + fld('bonus', 'אי תחרות (₪)') +
     fld('lodgeOk', 'לינה סודרה (₪)') + fld('lodgeSelf', 'לינה לא סודרה (₪)') + fld('breakMin', 'הפסקה לא משולמת ליום (דק׳)') + fld('creditPoints', 'נקודות זיכוי') + fld('pointValue', 'שווי נקודה (₪ לחודש)') + fld('pensionPct', 'פנסיה עובד (%)') + fld('studyPct', 'קרן השתלמות עובד (%)') + fld('exemptMonthly', 'תוספות פטורות ממס (₪ לחודש)') + fld('regionPct', 'הטבת יישוב מוטב (%)') + fld('regionCeil', 'תקרת הטבת יישוב (₪ בשנה)') + '</div></details>';
   h += '<details class="card"><summary style="font-weight:700">ימי עבודה בחודש (' + c.days.length + ')</summary>' + c.days.map(x => {
     const d = pdate(x.ds); return '<div class="row"><div class="main"><div class="nm">' + DAYN[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + ' · ' + TL[x.t] + '</div><div class="meta"><span>' + hrs(x.h) + ' ש׳</span>' + (x.lodge ? '<span>🏨 ' + (x.lodge === "ok" ? 'לינה סודרה' : 'לינה לא סודרה') + '</span>' : '') + '</div></div></div>';
@@ -97,7 +97,7 @@ function payTab(){
   return h + payHtml();
 }
 const A_DUR = [5, 10, 15, 30, 45, 60];
-const A_TYPES = [["office", "משרד"], ["field", "אימון"], ["off", "חופש"]];
+const A_TYPES = [["office", "משרד"], ["field", "שטח"], ["off", "חופש"]];
 
 (function(){ const st = document.createElement("style"); st.textContent =
   ".wch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.wch .catchip{white-space:normal;flex:0 1 auto;max-width:100%;min-height:36px;padding:6px 12px;font-size:14px;line-height:1.3;text-align:start;border-width:1.5px}" +

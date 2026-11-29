@@ -12,7 +12,7 @@ function stepsOf(t){
   return (Array.isArray(t.steps) && t.steps.length) ? t.steps.map(s => ({t:s.t, m:Math.max(1, +s.m || 5), w:Math.max(0, +s.w || 0)})) : [{t:"", m:d, w:0}];
 }
 /* day types: office (09:00-17:30 by default), field (any hours, may end the next day), off. Sun-Thu are office days unless changed. */
-const TL = {office:"משרד", field:"אימון", off:"חופש"};
+const TL = {office:"משרד", field:"שטח", off:"חופש"};
 function dayInfo(ds){
   const o = home.days && home.days[ds];
   if (o && o.t) return {t:o.t, s:o.s != null ? o.s : 540, e:o.e != null ? o.e : 1050, lodge:o.lodge || ""};
@@ -26,7 +26,7 @@ function workOn(ds){
 }
 function dayCard(ds){
   const inf = dayInfo(ds);
-  return '<div class="card"><div class="label split" style="padding:0 0 8px"><span>סוג היום</span></div><div class="kinds">' + [["office", "משרד"], ["field", "אימון"], ["off", "חופש"]].map(([k, l]) => gchip("d-type", 'data-t="' + k + '"', l, inf.t === k)).join("") + '</div>' +
+  return '<div class="card"><div class="label split" style="padding:0 0 8px"><span>סוג היום</span></div><div class="kinds">' + [["office", "משרד"], ["field", "שטח"], ["off", "חופש"]].map(([k, l]) => gchip("d-type", 'data-t="' + k + '"', l, inf.t === k)).join("") + '</div>' +
     (inf.t === "off" ? '' : '<div class="form" style="margin-top:10px"><div class="fld"><label for="d-s">התחלת עבודה</label><input id="d-s" data-f="dd.s" type="time" value="' + tm(inf.s) + '"></div><div class="fld"><label for="d-e">סיום עבודה</label><input id="d-e" data-f="dd.e" type="time" value="' + tm(inf.e) + '"></div></div>' + (inf.e <= inf.s ? '<div class="muted" style="font-size:13px;margin-top:6px">הסיום ביום שאחרי</div>' : '')) + '</div>';
 }
 function busyOn(ds){
