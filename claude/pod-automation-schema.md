@@ -1,29 +1,52 @@
-# Print-on-Demand Automation Schema
+# Print-on-Demand Automation Schema: Shopify + Printful
 
-A data model and pipeline spec for running a print-on-demand (POD) store with as
-little manual work as possible: an idea becomes a design, the design becomes
-products and listings, and orders go to the print provider and then to the
-customer with no hand-offs.
+A data model and pipeline spec for running a print-on-demand (POD) store on
+**Shopify** with **Printful** as the print provider, with as little manual work
+as possible. An idea becomes a design, the design becomes Shopify products
+linked to Printful, and orders flow to Printful and back to the customer with no
+hand-offs.
 
-The schema doesn't depend on any one vendor. Print providers (Printful,
-Printify, Gelato and similar) and sales channels (Shopify, Etsy, WooCommerce and
-similar) connect through adapters, described in section 5.
+> **Verify before building.** API names, limits and fees below match the
+> Shopify Admin GraphQL API and the Printful API (v1, with v2 noted) as
+> documented at the time of writing. Both change. Check each endpoint against
+> the current docs before coding against it, especially the items marked
+> ⚠️ *verify*.
+
+---
+
+## 0. The key decision: who moves orders?
+
+There are two ways to connect Printful to Shopify. Pick one first, because it
+decides how much of this system you build yourself.
+
+| | **A. Native integration** (recommended) | **B. API-only store** |
+|---|---|---|
+| Setup | Install the Printful app in Shopify | Printful "Manual order / API" store, plus your own Shopify custom app |
+| Order import | Printful pulls Shopify orders automatically | You listen to `orders/paid` and call Printful `POST /orders` |
+| Tracking back to Shopify | Printful creates the Shopify fulfillment | You call Shopify `fulfillmentCreate` on `package_shipped` |
+| Linking products | Create the product in Shopify, then link each variant to a Printful variant and print file (sync variant) | You keep the variant → Printful mapping in your own DB |
+| What you build | Product pipeline, pricing, QA, monitoring | All of A **plus** order routing, holds, cost checks, tracking sync |
+| Best when | Printful is your only provider | You need custom routing, approvals, multiple providers, or bundles |
+
+**This spec assumes A.** Sections and rules that only apply to B are marked
+**[B only]**. In A, the order and fulfillment entities are still kept, but as a
+**mirror** of what Shopify and Printful report, used for metrics and alerts,
+not as the thing that drives fulfillment.
 
 ---
 
 ## 1. Pipeline overview
 
 ```
- Idea ──► Design ──► Mockups ──► Product ──► Listing(s) ──► Order ──► Fulfillment ──► Delivered
-  │         │           │           │            │             │            │
-  ▼         ▼           ▼           ▼            ▼             ▼            ▼
- research  QA checks  auto-gen   variants &   per-channel   routing &    tracking sync,
- scoring   (DPI, IP)  per blank  pricing      SEO copy      payment      review request
+ Idea ─► Design ─► Printful mockups ─► Shopify product ─► Printful sync link ─► Live
+                                                                                  │
+ Customer pays on Shopify ─► Printful imports order ─► prints ─► ships ─► Shopify fulfillment + tracking email
+         (orders/paid)          (order_created)        (inprocess) (package_shipped)
 ```
 
-Every arrow is an **event** (section 4). Every box is an **entity** with a
-**status** field (section 3). Automation rules (section 6) listen for events
-and move entities forward. A human steps in only when a rule sends work to
+Every arrow is an **event** (section 4), coming from a Shopify webhook, a
+Printful webhook, or this system's own jobs. Automation rules (section 6) move
+entities forward. A human steps in only when a rule sends work to
 `needs_review`.
 
 ---
@@ -34,21 +57,21 @@ All entities share these base fields:
 
 | Field        | Type              | Notes                                   |
 |--------------|-------------------|-----------------------------------------|
-| `id`         | string (ULID)     | Sortable, globally unique               |
+| `id`         | string (ULID)     | Internal ID, sortable                   |
 | `created_at` | ISO-8601 datetime |                                         |
 | `updated_at` | ISO-8601 datetime |                                         |
 | `status`     | enum              | Per-entity state machine (section 3)    |
-| `tags`       | string[]          | Free-form (niche, season, campaign)     |
-| `meta`       | object            | Adapter-specific extras, never relied on by core logic |
+| `tags`       | string[]          | Niche, season, campaign                 |
+
+External IDs are stored as strings. Shopify IDs are kept as full GIDs
+(`gid://shopify/Product/123`), and Printful IDs as numbers-as-strings.
 
 ### 2.1 `Niche`
-The audience or theme that ideas are grouped under.
-
 | Field            | Type     | Notes                                              |
 |------------------|----------|----------------------------------------------------|
 | `name`           | string   | e.g. "Nurses humor", "Minimalist hiking"           |
-| `keywords`       | string[] | Seed keywords for research and SEO                 |
-| `audience_notes` | string   |                                                    |
+| `keywords`       | string[] | Seed keywords for SEO and Shopify tags             |
+| `shopify_collection_id` | string? | Collection GID products in this niche join |
 | `score`          | number   | 0–100, from demand/competition research            |
 | `blocked_terms`  | string[] | Trademarked or banned words for this niche         |
 
@@ -57,29 +80,29 @@ The audience or theme that ideas are grouped under.
 |------------------|-----------|---------------------------------------------------|
 | `niche_id`       | ref Niche |                                                   |
 | `title`          | string    | Working title / slogan                            |
-| `concept`        | string    | Short brief for the designer or generator         |
+| `concept`        | string    | Brief for the designer or image generator         |
 | `source`         | enum      | `manual` \| `trend_feed` \| `ai_generated` \| `customer_request` |
 | `demand_score`   | number    | 0–100                                             |
 | `competition`    | number    | 0–100 (higher = more crowded)                     |
 | `priority`       | number    | Computed: `demand_score * (1 - competition/100)`  |
 
 ### 2.3 `Design`
-| Field            | Type        | Notes                                           |
-|------------------|-------------|-------------------------------------------------|
-| `idea_id`        | ref Idea    |                                                 |
-| `version`        | integer     | Bumped on every revision                        |
-| `files`          | DesignFile[]| One per print area / color variant              |
-| `palette`        | string[]    | Hex colors, used for blank-color matching       |
-| `light_bg_ok`    | boolean     | Readable on light blanks                        |
-| `dark_bg_ok`     | boolean     | Readable on dark blanks                         |
-| `qa`             | QAResult    | See below                                       |
-| `license`        | enum        | `original` \| `licensed` \| `public_domain`     |
+| Field            | Type         | Notes                                          |
+|------------------|--------------|------------------------------------------------|
+| `idea_id`        | ref Idea     |                                                |
+| `version`        | integer      | Bumped on every revision                       |
+| `files`          | DesignFile[] | One per Printful placement                     |
+| `light_bg_ok`    | boolean      | Readable on light garment colors               |
+| `dark_bg_ok`     | boolean      | Readable on dark garment colors                |
+| `qa`             | QAResult     | See below                                      |
+| `license`        | enum         | `original` \| `licensed` \| `public_domain`    |
 
-`DesignFile`:
+`DesignFile`: one per Printful **placement** (Printful's name for a print area).
 ```json
 {
-  "url": "s3://pod-assets/designs/01J.../front.png",
-  "print_area": "front",          // front | back | sleeve_left | wrap | ...
+  "placement": "front",            // Printful placement: front | back | sleeve_left | embroidery_chest_left | default ...
+  "source_url": "https://cdn.example.com/designs/01J.../front.png",
+  "printful_file_id": 123456789,   // from Printful POST /files, set after upload
   "width_px": 4500,
   "height_px": 5400,
   "dpi": 300,
@@ -89,129 +112,166 @@ The audience or theme that ideas are grouped under.
 }
 ```
 
-`QAResult`:
+`QAResult`: checks run before any Printful or Shopify call.
 ```json
 {
   "passed": false,
   "checks": [
-    { "name": "min_dpi",          "passed": true,  "value": 300 },
+    { "name": "printfile_size",   "passed": true,  "required": "4500x5400 @150dpi min" },
     { "name": "transparent_bg",   "passed": true  },
     { "name": "trademark_scan",   "passed": false, "hits": ["<term>"] },
     { "name": "text_spellcheck",  "passed": true  },
-    { "name": "edge_safety",      "passed": true,  "margin_px": 120 }
+    { "name": "embroidery_colors","passed": true,  "note": "only for embroidery placements" }
   ],
   "reviewed_by": null
 }
 ```
+Required print file sizes come from Printful
+`GET /mockup-generator/printfiles/{catalog_product_id}` per product and
+placement. Don't hardcode them.
 
-### 2.4 `Blank`
-A base product from a provider's catalog (e.g. "Bella+Canvas 3001 tee").
+### 2.4 `Blank` (Printful catalog product)
+Synced from the Printful catalog (`GET /products`, `GET /products/{id}`; v2:
+`/v2/catalog-products`).
 
-| Field              | Type      | Notes                                         |
-|--------------------|-----------|-----------------------------------------------|
-| `provider`         | enum      | `printful` \| `printify` \| `gelato` \| ...   |
-| `provider_sku`     | string    | Provider's catalog ID                         |
-| `category`         | enum      | `tshirt` \| `hoodie` \| `mug` \| `poster` \| `tote` \| `sticker` \| `phone_case` \| ... |
-| `print_areas`      | PrintArea[] | Name + pixel dimensions + DPI requirement   |
-| `colors`           | string[]  |                                               |
-| `sizes`            | string[]  |                                               |
-| `base_cost`        | Money     | Per variant where it varies (size surcharges) |
-| `shipping_profile` | object    | Cost by region, first item / additional item  |
-| `avg_production_days` | number |                                               |
+| Field                  | Type          | Notes                                       |
+|------------------------|---------------|---------------------------------------------|
+| `printful_product_id`  | integer       | Catalog product, e.g. 71 = Bella+Canvas 3001 ⚠️ *verify IDs* |
+| `name`                 | string        |                                             |
+| `category`             | enum          | `tshirt` \| `hoodie` \| `mug` \| `poster` \| `tote` \| `sticker` \| `phone_case` \| ... |
+| `placements`           | Placement[]   | name, print file px size, DPI (from printfiles endpoint) |
+| `variants`             | BlankVariant[]| See below                                   |
+| `avg_fulfillment_days` | number        | From Printful's published averages          |
+
+`BlankVariant`:
+```json
+{
+  "printful_variant_id": 4017,     // Catalog variant ID: needed for sync variants and orders
+  "color": "Black",
+  "color_hex": "#0b0b0b",
+  "size": "M",
+  "cost": { "amount": "12.95", "currency": "USD" },
+  "in_stock": true                 // kept fresh by the stock_updated webhook
+}
+```
 
 ### 2.5 `Product`
-One design applied to one blank, with its sellable variants.
+One design on one blank, published as one Shopify product.
 
-| Field          | Type            | Notes                                         |
-|----------------|-----------------|-----------------------------------------------|
-| `design_id`    | ref Design      |                                               |
-| `blank_id`     | ref Blank       |                                               |
-| `variants`     | Variant[]       | color × size combos actually offered          |
-| `mockups`      | Mockup[]        | Generated images, one primary                 |
-| `pricing_rule` | ref PricingRule |                                               |
+| Field                   | Type            | Notes                                     |
+|-------------------------|-----------------|-------------------------------------------|
+| `design_id`             | ref Design      |                                           |
+| `blank_id`              | ref Blank       |                                           |
+| `shopify_product_id`    | string          | `gid://shopify/Product/...`               |
+| `shopify_handle`        | string          | URL slug                                  |
+| `printful_sync_product_id` | string?      | Appears once Printful imports the Shopify product |
+| `variants`              | Variant[]       | color × size actually offered             |
+| `mockups`               | Mockup[]        | From the Printful mockup generator        |
+| `seo`                   | object          | `title` (≤ 70 chars), `description` (≤ 320 chars) |
+| `body_html`             | string          | Product description                       |
+| `pricing_rule`          | ref PricingRule |                                           |
 
-`Variant`:
+`Variant`: the join between Shopify and Printful.
 ```json
 {
   "sku": "NRS-COFFEE-TEE-BLK-M",
-  "color": "black",
-  "size": "M",
-  "cost": { "amount": 11.95, "currency": "USD" },
-  "price": { "amount": 24.99, "currency": "USD" },
-  "provider_variant_id": "4017",
+  "option_values": { "Color": "Black", "Size": "M" },   // Shopify allows at most 3 options
+  "shopify_variant_id": "gid://shopify/ProductVariant/4455...",
+  "printful_variant_id": 4017,                         // catalog variant
+  "printful_sync_variant_id": "3998...",               // set when the link is made (A)
+  "sync_status": "synced",                             // unsynced | synced | ignored
+  "cost": { "amount": "12.95", "currency": "USD" },
+  "price": { "amount": "26.99", "currency": "USD" },
+  "compare_at_price": null,
   "enabled": true
 }
 ```
 
-### 2.6 `Listing`
-How a product appears on one sales channel. A product can have many listings.
+### 2.6 `Mockup`
+```json
+{
+  "printful_task_key": "gt-123456789",
+  "placement": "front",
+  "color": "Black",
+  "style": "Front, flat",
+  "url": "https://printful-upload.s3.amazonaws.com/...",
+  "shopify_media_id": "gid://shopify/MediaImage/...",
+  "is_primary": true
+}
+```
+Printful mockup URLs are temporary. Upload them to Shopify (or your own
+storage) right away and keep the Shopify media ID.
 
-| Field              | Type         | Notes                                      |
-|--------------------|--------------|--------------------------------------------|
-| `product_id`       | ref Product  |                                            |
-| `channel`          | enum         | `shopify` \| `etsy` \| `woocommerce` \| `amazon_merch` \| ... |
-| `channel_listing_id` | string     | Set after publish                          |
-| `title`            | string       | Channel-specific length limits apply       |
-| `description`      | string (md)  |                                            |
-| `seo_tags`         | string[]     | Etsy max 13, each ≤ 20 chars               |
-| `collections`      | string[]     |                                            |
-| `price_override`   | Money?       | Channel-specific pricing (fee offset)      |
-| `stats`            | object       | views, favorites, conversions (synced)     |
+### 2.7 `Order` (mirror in A, driver in B)
+| Field               | Type          | Notes                                      |
+|---------------------|---------------|--------------------------------------------|
+| `shopify_order_id`  | string        | GID. Unique, used as the idempotency key   |
+| `shopify_order_name`| string        | e.g. `#1042`                               |
+| `printful_order_id` | string?       | Printful's order ID                        |
+| `printful_external_id` | string     | What Printful stores as `external_id`: the Shopify order ID |
+| `line_items`        | LineItem[]    | `shopify_variant_id`, `sku`, `qty`, `unit_price` |
+| `totals`            | object        | subtotal, shipping charged, tax, discounts, total |
+| `printful_costs`    | object        | subtotal, shipping, tax, total (from Printful order) |
+| `risk_recommendation` | enum        | Shopify order risk: `ACCEPT` \| `INVESTIGATE` \| `CANCEL` |
+| `printful_status`   | enum          | Printful: `draft` \| `pending` \| `failed` \| `canceled` \| `inprocess` \| `onhold` \| `partial` \| `fulfilled` |
 
-### 2.7 `Order`
-| Field              | Type          | Notes                                     |
-|--------------------|---------------|-------------------------------------------|
-| `channel`          | enum          |                                           |
-| `channel_order_id` | string        | Idempotency key for ingest                |
-| `customer`         | Customer      | name, email, shipping address             |
-| `line_items`       | LineItem[]    | sku, qty, unit_price, listing_id          |
-| `totals`           | object        | subtotal, shipping, tax, discounts, total |
-| `fulfillments`     | ref Fulfillment[] | Split if items go to different providers |
-| `risk_flags`       | string[]      | `address_unverified`, `high_value`, `fraud_score_high` |
+Customer name and address aren't copied into this table in A, since Shopify
+and Printful already hold them. In B, keep only what Printful needs and delete
+it on the retention schedule (section 9).
 
-### 2.8 `Fulfillment`
-| Field               | Type     | Notes                                     |
-|---------------------|----------|-------------------------------------------|
-| `order_id`          | ref Order|                                           |
-| `provider`          | enum     |                                           |
-| `provider_order_id` | string   |                                           |
-| `items`             | LineItem[] |                                         |
-| `cost`              | Money    | Production + shipping actually charged    |
-| `carrier`           | string   |                                           |
-| `tracking_number`   | string   |                                           |
-| `tracking_url`      | string   |                                           |
-| `shipped_at`        | datetime |                                           |
-| `delivered_at`      | datetime |                                           |
+### 2.8 `Shipment`
+One Printful package. An order can ship in several.
+
+| Field                 | Type     | Notes                                       |
+|-----------------------|----------|---------------------------------------------|
+| `order_id`            | ref Order|                                             |
+| `printful_shipment_id`| string   |                                             |
+| `carrier`             | string   |                                             |
+| `service`             | string   |                                             |
+| `tracking_number`     | string   |                                             |
+| `tracking_url`        | string   |                                             |
+| `items`               | object[] | Which line items are in this package        |
+| `shopify_fulfillment_id` | string?| Set when the Shopify fulfillment exists     |
+| `shipped_at`          | datetime |                                             |
+| `delivered_at`        | datetime?| From carrier tracking if you poll it        |
 
 ### 2.9 `PricingRule`
 ```json
 {
   "id": "pr_default_apparel",
-  "strategy": "target_margin",       // target_margin | fixed_markup | fixed_price
+  "strategy": "target_margin",          // target_margin | fixed_markup | fixed_price
   "target_margin_pct": 40,
-  "min_profit": { "amount": 6.00, "currency": "USD" },
-  "channel_fee_pct": { "etsy": 9.5, "shopify": 2.9 },
-  "round_to": 0.99,                  // 23.41 → 23.99
-  "size_surcharge_passthrough": true
+  "min_profit": { "amount": "7.00", "currency": "USD" },
+  "payment_fee_pct": 2.9,               // Shopify Payments online rate: depends on plan and country
+  "payment_fee_fixed": "0.30",
+  "shipping_strategy": "charge_printful_rates",  // charge_printful_rates | free_shipping_baked_in
+  "baked_in_shipping": "4.75",          // used only with free_shipping_baked_in
+  "round_to": 0.99,
+  "size_surcharge_passthrough": true    // 2XL+ cost more at Printful: price them higher
 }
 ```
 
 Price formula (`target_margin`):
 ```
-raw   = (cost + channel_fixed_fee) / (1 - target_margin - channel_fee_pct)
-price = max(raw, cost + min_profit) → round up to .round_to
+cost  = printful_variant.cost + (baked_in_shipping if free shipping else 0)
+raw   = (cost + payment_fee_fixed) / (1 - target_margin - payment_fee_pct)
+price = max(raw, cost + payment_fee_fixed + min_profit) → round up to .round_to
 ```
+Printful prices don't include sales tax or VAT. Shopify's tax settings handle
+what the customer pays, and Printful bills its own tax on your cost.
 
 ### 2.10 `Issue`
-Covers returns, reprints, and complaints.
+| Field              | Type      | Notes                                          |
+|--------------------|-----------|------------------------------------------------|
+| `order_id`         | ref Order |                                                |
+| `type`             | enum      | `misprint` \| `damaged` \| `lost` \| `wrong_item` \| `size_exchange` \| `returned_to_sender` \| `other` |
+| `evidence`         | string[]  | Customer photo URLs (Printful asks for them)   |
+| `resolution`       | enum      | `reprint` \| `refund` \| `partial_refund` \| `denied` |
+| `printful_report_ref` | string?| Printful's reference for the reported problem  |
 
-| Field         | Type          | Notes                                           |
-|---------------|---------------|-------------------------------------------------|
-| `order_id`    | ref Order     |                                                 |
-| `type`        | enum          | `misprint` \| `damaged` \| `lost` \| `wrong_item` \| `size_exchange` \| `other` |
-| `evidence`    | string[]      | Photo URLs from customer                        |
-| `resolution`  | enum          | `reprint` \| `refund` \| `partial_refund` \| `denied` |
-| `provider_claim_id` | string  | When provider is at fault                       |
+Printful covers misprints and damaged items when reported within its claim
+window (check the current policy). Wrong size ordered by the customer is a
+store cost, not a Printful claim.
 
 ---
 
@@ -225,192 +285,273 @@ new ─► researching ─► approved ─► in_design ─► done
 
 ### Design
 ```
-draft ─► qa_pending ─► qa_passed ─► published
-              │
+draft ─► qa_pending ─► qa_passed ─► files_uploaded (Printful file IDs set) ─► published
               └──► qa_failed ─► needs_review ─► draft (v+1) | archived
 ```
 
 ### Product
 ```
-building ─► mockups_ready ─► priced ─► active ─► paused | retired
+building ─► mockups_ready ─► priced ─► shopify_draft ─► linking ─► active ─► archived
+                                                           │
+                                                           └──► link_failed ─► needs_review
+```
+- `shopify_draft`: created in Shopify with `status: DRAFT`, so customers can't
+  buy an item Printful can't print yet.
+- `linking`: waiting for every variant to be a synced Printful sync variant.
+- `active`: Shopify `status: ACTIVE`, published to the Online Store channel.
+
+### Order (mirror, A)
+```
+paid ─► at_printful (pending) ─► inprocess ─► partially_shipped ─► shipped ─► closed
+  │            │
+  │            ├──► onhold ─► inprocess | canceled
+  │            └──► failed ─► needs_review
+  └──► not_imported (no Printful order after 30 min) ─► needs_review
 ```
 
-### Listing
+### Order (driver, [B only])
 ```
-draft ─► publishing ─► live ─► paused ─► live
-               │                └─► removed
-               └──► publish_failed ─► (retry ×3) ─► needs_review
-```
-
-### Order
-```
-received ─► validated ─► routed ─► in_production ─► shipped ─► delivered ─► closed
-     │           │                                       │
-     │           └──► on_hold (risk/address) ─► validated | cancelled
-     └──► cancelled                                      └──► issue_open ─► closed
-```
-
-### Fulfillment
-```
-pending ─► submitted ─► accepted ─► printing ─► shipped ─► delivered
-                  └──► rejected ─► needs_review
+paid ─► validated ─► submitted (Printful draft) ─► confirmed ─► inprocess ─► shipped ─► closed
+  │          └──► on_hold (risk/address/cost) ─► validated | cancelled
+  └──► cancelled
 ```
 
 ---
 
 ## 4. Events
 
-Each event is written to an append-only log and passed to the rule engine.
+Each event is written to an append-only log before any rule runs.
 
 ```json
 {
   "event_id": "evt_01J...",
-  "type": "order.received",
+  "type": "shopify.orders_paid",
   "occurred_at": "2026-11-29T14:03:11Z",
-  "entity": { "kind": "order", "id": "ord_01J..." },
   "source": "shopify_webhook",
-  "payload": { },
-  "idempotency_key": "shopify:5583920044"
+  "external_id": "e2c8b0f2-...",   // X-Shopify-Webhook-Id, or Printful order ID + type + created
+  "entity": { "kind": "order", "id": "ord_01J..." },
+  "payload": { }
 }
 ```
 
-| Event                         | Emitted when                                   |
-|-------------------------------|------------------------------------------------|
-| `idea.created`                | Manual entry, trend feed, AI generator         |
-| `idea.approved`               | Priority ≥ threshold or manual approve         |
-| `design.uploaded`             | New file / version saved                       |
-| `design.qa_completed`         | QA job finished (pass or fail)                 |
-| `product.created`             | Design × blank combination made                |
-| `product.mockups_generated`   | Provider mockup API returned                   |
-| `listing.published`           | Channel confirmed publish                      |
-| `listing.publish_failed`      | Channel API error                              |
-| `listing.stats_synced`        | Nightly stats pull                             |
-| `order.received`              | Channel webhook                                |
-| `order.validated`             | Address + risk checks done                     |
-| `fulfillment.submitted`       | Sent to provider                               |
-| `fulfillment.status_changed`  | Provider webhook (printing, shipped, ...)      |
-| `fulfillment.delivered`       | Carrier tracking says delivered                |
-| `issue.opened`                | Customer message classified as a problem       |
-| `cost.changed`                | Provider catalog price changed                 |
+### Shopify webhooks (subscribe with `webhookSubscriptionCreate`)
+| Topic                   | Used for                                             |
+|-------------------------|------------------------------------------------------|
+| `ORDERS_PAID`           | Start the order mirror, or (B) start routing         |
+| `ORDERS_CANCELLED`      | (B) cancel the Printful order if not yet in production |
+| `FULFILLMENTS_CREATE`   | Confirm Printful's tracking reached Shopify (A)      |
+| `PRODUCTS_UPDATE`       | Catch manual edits that break the variant mapping    |
+| `REFUNDS_CREATE`        | Margin tracking                                      |
+| `APP_UNINSTALLED`       | Stop all jobs for the shop                           |
+
+### Printful webhooks (one URL per store, set with `POST /webhooks`)
+| Type                       | Used for                                          |
+|----------------------------|---------------------------------------------------|
+| `order_created`            | Mark the mirror `at_printful`                     |
+| `order_updated`            | Status changes, costs                             |
+| `order_failed`             | Alert: usually a missing file or unsynced variant |
+| `order_put_hold`           | Alert with the hold reason                        |
+| `order_put_hold_approval`  | Printful needs you to approve a change            |
+| `order_remove_hold`        | Back to `inprocess`                               |
+| `order_canceled`           |                                                   |
+| `package_shipped`          | Create a Shipment; in B, create the Shopify fulfillment |
+| `package_returned`         | Open an Issue (`returned_to_sender`)              |
+| `product_synced`           | Fill in `printful_sync_product_id` and sync variant IDs |
+| `product_updated` / `product_deleted` | Keep the mapping honest                |
+| `stock_updated`            | Disable Shopify variants Printful can't print     |
+
+### Internal events
+`idea.created`, `idea.approved`, `design.uploaded`, `design.qa_completed`,
+`design.files_uploaded`, `product.mockups_generated`,
+`product.shopify_created`, `product.linked`, `product.activated`,
+`printful.cost_changed` (from the nightly catalog sync),
+`schedule.hourly`, `schedule.daily`.
 
 ---
 
-## 5. Integration adapters
+## 5. API reference by step
 
-Each provider and channel is wrapped in an adapter that implements a fixed
-interface. Core logic never calls a vendor API directly.
+### 5.1 Auth
+| | Shopify | Printful |
+|---|---|---|
+| Credential | Custom app Admin API access token (or OAuth for a public app) | Private token from the Printful Developer portal, scoped to the store |
+| Header | `X-Shopify-Access-Token` | `Authorization: Bearer <token>` (add `X-PF-Store-Id` if the token covers several stores) |
+| Scopes | `read_products`, `write_products`, `read_orders`, `read_fulfillments`, plus `write_merchant_managed_fulfillment_orders` or similar [B only] ⚠️ *verify scope names* | Products, orders, files, webhooks |
+| API | GraphQL Admin API, pinned version (e.g. `2026-10`). REST is legacy. | `https://api.printful.com` (v1). v2 at `/v2/...` |
 
-### Provider adapter
-```ts
-interface ProviderAdapter {
-  name: string;
-  syncCatalog(): Promise<Blank[]>;
-  generateMockups(design: Design, blank: Blank, colors: string[]): Promise<Mockup[]>;
-  createProduct(product: Product): Promise<{ providerProductId: string }>;
-  submitOrder(f: Fulfillment): Promise<{ providerOrderId: string; cost: Money }>;
-  cancelOrder(providerOrderId: string): Promise<void>;
-  parseWebhook(req: RawRequest): ProviderEvent;   // verifies signature
-  fileClaim(issue: Issue): Promise<{ claimId: string }>;
-}
-```
+### 5.2 Product pipeline
+| Step | Call |
+|------|------|
+| Print file specs | Printful `GET /mockup-generator/printfiles/{catalog_product_id}` |
+| Upload design | Printful `POST /files` with `{ "url": source_url }` → `printful_file_id` |
+| Generate mockups | Printful `POST /mockup-generator/create-task/{catalog_product_id}` → `task_key`; poll `GET /mockup-generator/task?task_key=...` until `completed` |
+| Create product | Shopify `productSet` (title, handle, `descriptionHtml`, options, variants with SKU and price, `status: DRAFT`, tags, SEO, media) |
+| Join collection | Shopify `collectionAddProducts` |
+| Link to Printful (A) | Wait for Printful to see the product (`product_synced`, or `GET /sync/products`), then for each Shopify variant: Printful `PUT /sync/variant/@{shopify_variant_numeric_id}` with `variant_id` (catalog variant) and `files` (placement + file ID) ⚠️ *verify this endpoint still works for Shopify stores; the fallback is the dashboard's "Choose product" step* |
+| Go live | Shopify `productUpdate` → `status: ACTIVE`, `publishablePublish` to Online Store |
 
-### Channel adapter
-```ts
-interface ChannelAdapter {
-  name: string;
-  publishListing(l: Listing, p: Product): Promise<{ channelListingId: string }>;
-  updateListing(l: Listing): Promise<void>;
-  removeListing(channelListingId: string): Promise<void>;
-  syncStats(since: Date): Promise<ListingStats[]>;
-  parseOrderWebhook(req: RawRequest): Order;       // verifies signature
-  pushTracking(order: Order, f: Fulfillment): Promise<void>;
-  limits: { titleMax: number; tagsMax: number; tagLenMax: number; imagesMax: number };
-}
-```
+### 5.3 Orders and fulfillment
+**A (native):** Printful imports paid orders and creates Shopify fulfillments
+with tracking. This system only reads:
+- Printful `GET /orders/@{shopify_order_numeric_id}` to reconcile
+- Shopify `order(id:)` for totals, risk and fulfillment status
+
+**[B only]:**
+| Step | Call |
+|------|------|
+| Check cost before submitting | Printful `POST /orders/estimate-costs` |
+| Create order | Printful `POST /orders` with `external_id` = Shopify order ID, `recipient`, `items[{ variant_id, quantity, files }]`. Create as a draft; confirm with `POST /orders/{id}/confirm` after checks pass. |
+| Cancel | Printful `DELETE /orders/{id}` (only before production) |
+| Push tracking | Shopify `fulfillmentCreate` on the order's fulfillment order, with `trackingInfo { company, number, url }` and `notifyCustomer: true` |
+
+### 5.4 Limits to design around
+- **Shopify GraphQL:** cost-based throttling. Read
+  `extensions.cost.throttleStatus` on every response and back off before
+  hitting zero. Use bulk operations for catalog-wide reads.
+- **Shopify products:** at most 3 options per product. Title ≤ 255 chars. The
+  variant cap per product depends on the API version (it was raised from 100);
+  check the current limit if you offer many colors × sizes.
+- **Shopify variant creation:** Shopify throttles how many variants a store can
+  create per day once it has many products, which matters when fanning out one
+  design to many blanks. Spread launches over time.
+- **Printful:** about 120 requests per minute on v1, returns `429` when over.
+  The mockup generator has its own, lower limit. Queue mockup tasks and retry
+  with backoff. ⚠️ *verify current numbers*
+- **Webhook timeouts:** Shopify expects a 2xx within 5 seconds. Acknowledge
+  first, then process from a queue.
 
 ---
 
 ## 6. Automation rules
 
-Rules use a trigger → condition → action form so they can be kept as data and
-turned on or off without a deploy.
+Rules use a trigger → condition → action form and can be turned on or off
+without a deploy.
 
 ```yaml
+# ── Ideas and designs ─────────────────────────────────────────────
 - id: auto_approve_high_priority_ideas
   on: idea.created
-  if: "idea.priority >= 60 && !niche.blocked_terms.some(t => idea.title.includes(t))"
+  if: "idea.priority >= 60 && !containsAny(idea.title, niche.blocked_terms)"
   do: [ set_status: approved ]
 
 - id: run_design_qa
   on: design.uploaded
-  do: [ enqueue: design_qa_job ]
+  do: [ enqueue: design_qa_job ]          # checks sizes against Printful printfile specs
 
 - id: qa_fail_to_review
   on: design.qa_completed
   if: "!design.qa.passed"
-  do: [ set_status: needs_review, notify: { channel: email, template: design_qa_failed } ]
+  do: [ set_status: needs_review, notify: design_qa_failed ]
 
-- id: fan_out_products
+- id: upload_files_to_printful
   on: design.qa_completed
   if: "design.qa.passed"
+  do: [ printful.upload_files ]           # POST /files per placement → design.files_uploaded
+
+# ── Products ──────────────────────────────────────────────────────
+- id: fan_out_products
+  on: design.files_uploaded
   do:
     - for_each_blank_in: catalog_set.default_apparel
-      if: "(blank.color_is_dark ? design.dark_bg_ok : design.light_bg_ok)"
+      variants: "blank.variants.filter(v => v.in_stock && (isDark(v.color_hex) ? design.dark_bg_ok : design.light_bg_ok))"
       create: product
 
-- id: auto_mockups
+- id: mockups
   on: product.created
-  do: [ provider.generate_mockups, apply_pricing_rule ]
+  do: [ printful.create_mockup_task, poll_until_complete, upload_media_to_shopify, apply_pricing_rule ]
 
-- id: auto_publish
+- id: create_shopify_draft
   on: product.mockups_generated
   do:
-    - generate_copy: { model: llm, inputs: [idea.concept, niche.keywords], per_channel: true }
-    - create_listing: { channels: [shopify, etsy] }
-    - channel.publish
+    - generate_copy: { inputs: [idea.concept, niche.keywords], seo_title_max: 70, seo_desc_max: 320 }
+    - trademark_scan: [title, body_html, tags]   # any hit → needs_review
+    - shopify.product_set: { status: DRAFT }
+    - shopify.collection_add: niche.shopify_collection_id
 
-- id: publish_retry
-  on: listing.publish_failed
-  if: "listing.meta.retry_count < 3"
-  do: [ retry_after: "2^retry_count * 5m" ]
+- id: link_to_printful                   # A only
+  on: printful.product_synced
+  do: [ printful.put_sync_variants ]      # catalog variant + files for each Shopify variant
 
-- id: validate_order
-  on: order.received
-  do: [ verify_address, score_fraud ]
-  then:
-    - if: "order.risk_flags.length == 0"
-      do: [ set_status: validated ]
-    - else:
-      do: [ set_status: on_hold, notify: { template: order_on_hold } ]
+- id: link_timeout
+  on: schedule.hourly
+  if: "product.status == 'linking' && product.updated_age_minutes > 60"
+  do: [ set_status: link_failed, notify: product_link_failed ]
 
-- id: route_and_submit
-  on: order.validated
-  do:
-    - split_by_provider          # one Fulfillment per provider
-    - provider.submit_order
+- id: activate_when_fully_synced
+  on: printful.product_updated
+  if: "product.variants.every(v => v.sync_status == 'synced')"
+  do: [ shopify.product_update: { status: ACTIVE }, shopify.publish: online_store ]
 
-- id: sync_tracking
-  on: fulfillment.status_changed
-  if: "fulfillment.status == 'shipped'"
-  do: [ channel.push_tracking, email_customer: shipped ]
-
-- id: review_request
-  on: fulfillment.delivered
-  do: [ schedule: { in: 5d, action: email_customer, template: review_request } ]
+# ── Stock and cost ────────────────────────────────────────────────
+- id: out_of_stock_variant
+  on: printful.stock_updated
+  do: [ disable_matching_shopify_variants ]   # set inventory policy so it can't be bought
 
 - id: reprice_on_cost_change
-  on: cost.changed
-  do: [ recompute_prices_for_blank, channel.update_listing ]
+  on: printful.cost_changed
+  do: [ recompute_prices_for_blank, shopify.bulk_update_prices ]
 
-- id: retire_dead_listings
+# ── Orders (A: watch and alert) ───────────────────────────────────
+- id: mirror_order
+  on: shopify.orders_paid
+  do: [ create_order_mirror ]
+
+- id: risky_order_hold
+  on: shopify.orders_paid
+  if: "order.risk_recommendation != 'ACCEPT'"
+  do: [ notify: order_risky ]   # In A, turn off Printful auto-confirm, or approve risky orders by hand
+
+- id: order_not_imported
+  on: schedule.hourly
+  if: "order.status == 'paid' && order.age_minutes > 30 && !order.printful_order_id"
+  do: [ set_status: not_imported, notify: order_not_imported ]
+
+- id: order_failed_or_held
+  on: [printful.order_failed, printful.order_put_hold, printful.order_put_hold_approval]
+  do: [ set_status: needs_review, notify: { template: printful_order_problem, include: reason } ]
+
+- id: record_shipment
+  on: printful.package_shipped
+  do: [ create_shipment, update_order_status ]
+
+- id: verify_tracking_reached_shopify
+  on: schedule.hourly
+  if: "shipment.age_minutes > 60 && !shipment.shopify_fulfillment_id"
+  do: [ notify: tracking_not_synced ]
+
+# ── Orders (B: drive) ─────────────────────────────────────────────
+- id: submit_to_printful                 # B only
+  on: shopify.orders_paid
+  if: "order.risk_recommendation == 'ACCEPT'"
+  do:
+    - printful.estimate_costs
+    - if: "printful_costs.total <= order.totals.total * 0.75"
+      do: [ printful.create_order: { confirm: true } ]
+    - else:
+      do: [ printful.create_order: { confirm: false }, set_status: on_hold, notify: cost_too_high ]
+
+- id: push_tracking                      # B only
+  on: printful.package_shipped
+  do: [ shopify.fulfillment_create: { notify_customer: true } ]
+
+- id: cancel_at_printful                 # B only
+  on: shopify.orders_cancelled
+  if: "order.printful_status in ['draft','pending','onhold']"
+  do: [ printful.cancel_order ]
+
+# ── After the sale ────────────────────────────────────────────────
+- id: review_request
+  on: printful.package_shipped
+  do: [ schedule: { in: 10d, action: email_customer, template: review_request } ]
+
+- id: returned_package
+  on: printful.package_returned
+  do: [ open_issue: returned_to_sender, notify: package_returned ]
+
+- id: retire_dead_products
   on: schedule.daily
-  if: "listing.age_days > 90 && listing.stats.views_30d < 20 && listing.stats.sales_total == 0"
-  do: [ set_status: paused ]
-
-- id: misprint_auto_reprint
-  on: issue.opened
-  if: "issue.type in ['misprint','damaged'] && issue.evidence.length > 0"
-  do: [ provider.file_claim, create_reprint_fulfillment ]
+  if: "product.age_days > 90 && product.stats.sessions_30d < 20 && product.stats.orders_total == 0"
+  do: [ shopify.product_update: { status: ARCHIVED } ]
 ```
 
 ---
@@ -419,25 +560,26 @@ turned on or off without a deploy.
 
 ### Relational tables (Postgres)
 ```
-niches, ideas, designs, design_files, blanks, blank_variants,
+niches, ideas, designs, design_files,
+blanks, blank_variants, blank_placements,
 products, product_variants, mockups, pricing_rules,
-listings, listing_stats_daily,
-orders, order_line_items, fulfillments, fulfillment_items,
-issues, events, rules, rule_runs
+orders, order_line_items, shipments, issues,
+events, rules, rule_runs, webhook_deliveries
 ```
 
-Key indexes and constraints:
-- `orders (channel, channel_order_id)` UNIQUE, for webhook idempotency
-- `events (idempotency_key)` UNIQUE
-- `product_variants (sku)` UNIQUE
-- `listings (channel, channel_listing_id)` UNIQUE
-- `fulfillments (provider, provider_order_id)` UNIQUE
+Unique constraints:
+- `orders (shopify_order_id)`
+- `product_variants (shopify_variant_id)`, `product_variants (sku)`
+- `product_variants (printful_sync_variant_id)` where not null
+- `products (shopify_product_id)`
+- `shipments (printful_shipment_id)`
+- `webhook_deliveries (source, external_id)`: Shopify `X-Shopify-Webhook-Id`, Printful order ID + type + timestamp
 
 ### Object storage
 ```
 pod-assets/
-  designs/{design_id}/v{version}/{print_area}.png
-  mockups/{product_id}/{color}_{view}.jpg
+  designs/{design_id}/v{version}/{placement}.png   # the source_url Printful fetches
+  mockups/{product_id}/{color}_{style}.jpg          # copied from Printful's temporary URLs
   issues/{issue_id}/{n}.jpg
 ```
 
@@ -445,15 +587,16 @@ pod-assets/
 
 ## 8. Metrics to track
 
-| Metric                     | Formula                                              |
-|----------------------------|------------------------------------------------------|
-| Idea → live rate           | live listings ÷ approved ideas                       |
-| Time to live               | `listing.published_at − idea.created_at`             |
-| Listing conversion         | orders ÷ views (per listing, per channel)            |
-| Gross margin per order     | `order.total − Σ fulfillment.cost − channel fees`    |
-| Fulfillment lead time      | `shipped_at − submitted_at`                          |
-| Issue rate                 | issues ÷ delivered orders (per provider, per blank)  |
-| Manual-touch rate          | entities that hit `needs_review` ÷ total             |
+| Metric                     | Formula / source                                         |
+|----------------------------|----------------------------------------------------------|
+| Idea → live rate           | active products ÷ approved ideas                         |
+| Time to live               | `product.activated_at − idea.created_at`                 |
+| Product conversion         | orders ÷ sessions (Shopify analytics, per product)       |
+| Gross margin per order     | `order.total − tax − printful_costs.total − payment fees − refunds` |
+| Printful lead time         | `shipped_at − printful order created`                    |
+| Issue rate                 | issues ÷ shipped orders (per blank, per placement)       |
+| Unsynced-order rate        | orders hitting `not_imported` or `order_failed` ÷ paid orders |
+| Manual-touch rate          | entities that hit `needs_review` ÷ total                 |
 
 The manual-touch rate shows how automated the pipeline really is. Aim to keep
 it under 5%.
@@ -462,17 +605,34 @@ it under 5%.
 
 ## 9. Guardrails
 
-- **Trademark / IP:** every design and every generated title or tag is checked
-  against `niche.blocked_terms` and a global trademark list before publish.
-  Any hit sends the item to `needs_review`. Nothing is published automatically
-  past a hit.
-- **Spend caps:** daily caps on provider order value and on paid generation
-  (AI images, mockups). When a cap is hit, the related rules pause.
-- **Webhooks:** verify every signature, deduplicate by idempotency key, and
-  return 2xx right away. Do the work in a background queue.
-- **PII:** customer addresses live only in `orders`. Delete them after the
-  channel's retention period (for example 90 days after `closed`). Never write
-  them to `events.payload`.
+- **Never sell what can't be printed.** Products stay Shopify `DRAFT` until
+  every variant is synced in Printful. An unsynced variant means Printful won't
+  fulfill the order, and the customer has paid for nothing.
+- **Trademark / IP:** designs, titles, descriptions and tags are checked against
+  `niche.blocked_terms` and a global trademark list before `productSet`. Any
+  hit sends the item to `needs_review`. Printful also rejects some IP on its
+  side; treat an `order_failed` with a content reason as a takedown signal for
+  the product.
+- **Spend caps:** a daily cap on Printful order value [B only], and on paid
+  generation (AI images). Hitting a cap pauses the related rules and alerts.
+  In A, use Printful's billing method limit and manual approval for orders
+  above a set amount.
+- **Webhook security:**
+  - Shopify: verify `X-Shopify-Hmac-Sha256` (base64 HMAC-SHA256 of the raw
+    body with the app's client secret) before parsing. Deduplicate on
+    `X-Shopify-Webhook-Id`.
+  - Printful: don't treat a webhook body as trusted on its own. ⚠️ *Check the
+    current docs for signing.* At minimum, use a long random secret in the
+    webhook URL path and re-fetch the order or product from the Printful API
+    before acting on it.
+  - Return 2xx right away and process from a queue.
+- **PII:** in A, don't store customer addresses at all. In B, store only what
+  the Printful order needs and delete it 90 days after the order closes. Never
+  write addresses into `events.payload`.
+- **Manual edits:** someone editing a product in the Shopify admin can break
+  the variant mapping. `PRODUCTS_UPDATE` re-checks SKUs and option values
+  against `product_variants` and flags drift.
 - **Dry-run mode:** every rule supports `dry_run: true`. In dry-run it logs the
-  actions it would take but doesn't call vendor APIs. Use it for new rules
-  before turning them on.
+  calls it would make to Shopify and Printful without making them. Use it for
+  new rules before turning them on. Use a Shopify development store and a
+  separate Printful test store for end-to-end tests.
