@@ -6,11 +6,11 @@ as possible. An idea becomes a design, the design becomes Shopify products
 linked to Printful, and orders flow to Printful and back to the customer with no
 hand-offs.
 
-> **Verify before building.** API names, limits and fees below match the
-> Shopify Admin GraphQL API and the Printful API (v1, with v2 noted) as
-> documented at the time of writing. Both change. Check each endpoint against
-> the current docs before coding against it, especially the items marked
-> ⚠️ *verify*.
+> **Checked against the docs on 2026-11-29:** Printful API v1 and v2 (beta)
+> at developers.printful.com, and the Shopify GraphQL Admin API version
+> `2026-10` at shopify.dev. Both APIs change, so re-check limits and endpoint
+> details before building. Fees and Printful's claim policy weren't part of
+> that check.
 
 ---
 
@@ -23,8 +23,8 @@ decides how much of this system you build yourself.
 |---|---|---|
 | Setup | Install the Printful app in Shopify | Printful "Manual order / API" store, plus your own Shopify custom app |
 | Order import | Printful pulls Shopify orders automatically | You listen to `orders/paid` and call Printful `POST /orders` |
-| Tracking back to Shopify | Printful creates the Shopify fulfillment | You call Shopify `fulfillmentCreate` on `package_shipped` |
-| Linking products | Create the product in Shopify, then link each variant to a Printful variant and print file (sync variant) | You keep the variant → Printful mapping in your own DB |
+| Tracking back to Shopify | Printful creates the Shopify fulfillment | You call Shopify `fulfillmentCreate` on `shipment_sent` |
+| Linking products | Create the product in Shopify, then link each variant to a Printful variant and print file (sync variant). Printful's Products API (`POST /store/products`) only works for Manual/API stores, so products have to start in Shopify. | You keep the variant → Printful mapping in your own DB |
 | What you build | Product pipeline, pricing, QA, monitoring | All of A **plus** order routing, holds, cost checks, tracking sync |
 | Best when | Printful is your only provider | You need custom routing, approvals, multiple providers, or bundles |
 
@@ -41,7 +41,7 @@ not as the thing that drives fulfillment.
  Idea ─► Design ─► Printful mockups ─► Shopify product ─► Printful sync link ─► Live
                                                                                   │
  Customer pays on Shopify ─► Printful imports order ─► prints ─► ships ─► Shopify fulfillment + tracking email
-         (orders/paid)          (order_created)        (inprocess) (package_shipped)
+         (orders/paid)          (order_created)        (inprocess) (shipment_sent)  
 ```
 
 Every arrow is an **event** (section 4), coming from a Shopify webhook, a
@@ -100,7 +100,7 @@ External IDs are stored as strings. Shopify IDs are kept as full GIDs
 `DesignFile`: one per Printful **placement** (Printful's name for a print area).
 ```json
 {
-  "placement": "front",            // Printful placement: front | back | sleeve_left | embroidery_chest_left | default ...
+  "placement": "front",            // Printful placement, sent as `type` in files arrays: default | front | back | sleeve_left | embroidery_chest_left ...
   "source_url": "https://cdn.example.com/designs/01J.../front.png",
   "printful_file_id": 123456789,   // from Printful POST /files, set after upload
   "width_px": 4500,
@@ -136,7 +136,7 @@ Synced from the Printful catalog (`GET /products`, `GET /products/{id}`; v2:
 
 | Field                  | Type          | Notes                                       |
 |------------------------|---------------|---------------------------------------------|
-| `printful_product_id`  | integer       | Catalog product, e.g. 71 = Bella+Canvas 3001 ⚠️ *verify IDs* |
+| `printful_product_id`  | integer       | Catalog product, e.g. 71 = "Unisex Staple T-Shirt \| Bella + Canvas 3001" |
 | `name`                 | string        |                                             |
 | `category`             | enum          | `tshirt` \| `hoodie` \| `mug` \| `poster` \| `tote` \| `sticker` \| `phone_case` \| ... |
 | `placements`           | Placement[]   | name, print file px size, DPI (from printfiles endpoint) |
@@ -151,7 +151,7 @@ Synced from the Printful catalog (`GET /products`, `GET /products/{id}`; v2:
   "color_hex": "#0b0b0b",
   "size": "M",
   "cost": { "amount": "12.95", "currency": "USD" },
-  "in_stock": true                 // kept fresh by the stock_updated webhook
+  "in_stock": true                 // kept fresh by the catalog_stock_updated webhook
 }
 ```
 
@@ -165,7 +165,7 @@ One design on one blank, published as one Shopify product.
 | `shopify_product_id`    | string          | `gid://shopify/Product/...`               |
 | `shopify_handle`        | string          | URL slug                                  |
 | `printful_sync_product_id` | string?      | Appears once Printful imports the Shopify product |
-| `variants`              | Variant[]       | color × size actually offered             |
+| `variants`              | Variant[]       | color × size actually offered. Max 100: Printful's limit per sync product (Shopify allows 2,048) |
 | `mockups`               | Mockup[]        | From the Printful mockup generator        |
 | `seo`                   | object          | `title` (≤ 70 chars), `description` (≤ 320 chars) |
 | `body_html`             | string          | Product description                       |
@@ -175,7 +175,7 @@ One design on one blank, published as one Shopify product.
 ```json
 {
   "sku": "NRS-COFFEE-TEE-BLK-M",
-  "option_values": { "Color": "Black", "Size": "M" },   // Shopify allows at most 3 options
+  "option_values": { "Color": "Black", "Size": "M" },   // Shopify allows at most 3 options per product
   "shopify_variant_id": "gid://shopify/ProductVariant/4455...",
   "printful_variant_id": 4017,                         // catalog variant
   "printful_sync_variant_id": "3998...",               // set when the link is made (A)
@@ -212,7 +212,7 @@ storage) right away and keep the Shopify media ID.
 | `line_items`        | LineItem[]    | `shopify_variant_id`, `sku`, `qty`, `unit_price` |
 | `totals`            | object        | subtotal, shipping charged, tax, discounts, total |
 | `printful_costs`    | object        | subtotal, shipping, tax, total (from Printful order) |
-| `risk_recommendation` | enum        | Shopify order risk: `ACCEPT` \| `INVESTIGATE` \| `CANCEL` |
+| `risk_recommendation` | enum        | Shopify `OrderRiskSummary.recommendation`: `ACCEPT` \| `INVESTIGATE` \| `CANCEL` \| `NONE` |
 | `printful_status`   | enum          | Printful: `draft` \| `pending` \| `failed` \| `canceled` \| `inprocess` \| `onhold` \| `partial` \| `fulfilled` |
 
 Customer name and address aren't copied into this table in A, since Shopify
@@ -233,7 +233,7 @@ One Printful package. An order can ship in several.
 | `items`               | object[] | Which line items are in this package        |
 | `shopify_fulfillment_id` | string?| Set when the Shopify fulfillment exists     |
 | `shipped_at`          | datetime |                                             |
-| `delivered_at`        | datetime?| From carrier tracking if you poll it        |
+| `delivered_at`        | datetime?| From the Printful v2 `shipment_delivered` webhook |
 
 ### 2.9 `PricingRule`
 ```json
@@ -297,7 +297,10 @@ building ─► mockups_ready ─► priced ─► shopify_draft ─► linking 
 ```
 - `shopify_draft`: created in Shopify with `status: DRAFT`, so customers can't
   buy an item Printful can't print yet.
-- `linking`: waiting for every variant to be a synced Printful sync variant.
+- `linking`: waiting for Printful to import the product, then for every
+  variant to become a synced Printful sync variant. Printful says the import
+  can take "from a couple of seconds up to a few hours", and sync variants
+  can't be updated before it finishes.
 - `active`: Shopify `status: ACTIVE`, published to the Online Store channel.
 
 ### Order (mirror, A)
@@ -344,27 +347,46 @@ Each event is written to an append-only log before any rule runs.
 | `REFUNDS_CREATE`        | Margin tracking                                      |
 | `APP_UNINSTALLED`       | Stop all jobs for the shop                           |
 
-### Printful webhooks (one URL per store, set with `POST /webhooks`)
-| Type                       | Used for                                          |
+### Printful webhooks: use v2
+Printful has two webhook systems:
+- **v1** (`POST /webhooks`) isn't signed. The docs describe no signature or
+  secret. A store can have only one v1 webhook URL, and each `POST` replaces
+  the whole configuration. Failed deliveries are retried after 1, 4, 16, 64,
+  256 and 1024 minutes.
+- **v2** (`POST /v2/webhooks/{eventType}`, still beta) signs every event with
+  HMAC-SHA256 (see section 9) and adds delivery and catalog price events.
+
+**Use v2 webhooks.** For product linking, poll `GET /sync/products/@{id}`
+instead of relying on `product_synced` (see section 5.2).
+
+| v2 event                   | Used for                                          |
 |----------------------------|---------------------------------------------------|
 | `order_created`            | Mark the mirror `at_printful`                     |
 | `order_updated`            | Status changes, costs                             |
 | `order_failed`             | Alert: usually a missing file or unsynced variant |
-| `order_put_hold`           | Alert with the hold reason                        |
-| `order_put_hold_approval`  | Printful needs you to approve a change            |
-| `order_remove_hold`        | Back to `inprocess`                               |
-| `order_canceled`           |                                                   |
-| `package_shipped`          | Create a Shipment; in B, create the Shopify fulfillment |
-| `package_returned`         | Open an Issue (`returned_to_sender`)              |
-| `product_synced`           | Fill in `printful_sync_product_id` and sync variant IDs |
-| `product_updated` / `product_deleted` | Keep the mapping honest                |
-| `stock_updated`            | Disable Shopify variants Printful can't print     |
+| `order_put_hold` / `shipment_put_hold` | Alert with the hold reason            |
+| `order_put_hold_approval` / `shipment_put_hold_approval` | Printful needs you to approve a change |
+| `order_remove_hold` / `shipment_remove_hold` | Back to `inprocess`             |
+| `order_canceled` / `shipment_canceled` |                                       |
+| `order_refunded`           | Margin tracking                                   |
+| `shipment_sent`            | Create a Shipment; in B, create the Shopify fulfillment |
+| `shipment_delivered`       | Set `delivered_at`; start the review-request timer |
+| `shipment_returned`        | Open an Issue (`returned_to_sender`)              |
+| `shipment_out_of_stock`    | Alert: an item in a live order can't be produced  |
+| `catalog_stock_updated`    | Disable Shopify variants Printful can't print     |
+| `catalog_price_changed`    | Reprice affected products                         |
+| `mockup_task_finished`     | Continue the product pipeline without polling (v2 mockup tasks) |
+
+The v1 names for the same events are `package_shipped`, `package_returned` and
+`stock_updated`. The v1 `stock_updated` event only covers the product IDs you
+list in the webhook's `params`.
 
 ### Internal events
 `idea.created`, `idea.approved`, `design.uploaded`, `design.qa_completed`,
 `design.files_uploaded`, `product.mockups_generated`,
 `product.shopify_created`, `product.linked`, `product.activated`,
-`printful.cost_changed` (from the nightly catalog sync),
+`printful.cost_changed` (from `catalog_price_changed`, with a nightly catalog
+diff as a backstop),
 `schedule.hourly`, `schedule.daily`.
 
 ---
@@ -376,18 +398,18 @@ Each event is written to an append-only log before any rule runs.
 |---|---|---|
 | Credential | Custom app Admin API access token (or OAuth for a public app) | Private token from the Printful Developer portal, scoped to the store |
 | Header | `X-Shopify-Access-Token` | `Authorization: Bearer <token>` (add `X-PF-Store-Id` if the token covers several stores) |
-| Scopes | `read_products`, `write_products`, `read_orders`, `read_fulfillments`, plus `write_merchant_managed_fulfillment_orders` or similar [B only] ⚠️ *verify scope names* | Products, orders, files, webhooks |
+| Scopes | `read_products`, `write_products`, `read_orders` (orders from the last 60 days only; add `read_all_orders` to reconcile older ones). [B only]: `write_merchant_managed_fulfillment_orders`, plus the `fulfill_and_ship_orders` permission for `fulfillmentCreate`. `read_fulfillments` isn't needed: it covers the `FulfillmentService` object, not order fulfillments. | Products, orders, files, webhooks |
 | API | GraphQL Admin API, pinned version (e.g. `2026-10`). REST is legacy. | `https://api.printful.com` (v1). v2 at `/v2/...` |
 
 ### 5.2 Product pipeline
 | Step | Call |
 |------|------|
 | Print file specs | Printful `GET /mockup-generator/printfiles/{catalog_product_id}` |
-| Upload design | Printful `POST /files` with `{ "url": source_url }` → `printful_file_id` |
-| Generate mockups | Printful `POST /mockup-generator/create-task/{catalog_product_id}` → `task_key`; poll `GET /mockup-generator/task?task_key=...` until `completed` |
+| Upload design | Printful `POST /files` with `{ "url": source_url }` → `printful_file_id`. Optional: sync variants and orders also accept a file `url` directly and reuse a file with the same URL. |
+| Generate mockups | v1: `POST /mockup-generator/create-task/{catalog_product_id}` → `task_key`, then poll `GET /mockup-generator/task?task_key=...`. v2: `POST /v2/mockup-tasks` and wait for the `mockup_task_finished` webhook. |
 | Create product | Shopify `productSet` (title, handle, `descriptionHtml`, options, variants with SKU and price, `status: DRAFT`, tags, SEO, media) |
 | Join collection | Shopify `collectionAddProducts` |
-| Link to Printful (A) | Wait for Printful to see the product (`product_synced`, or `GET /sync/products`), then for each Shopify variant: Printful `PUT /sync/variant/@{shopify_variant_numeric_id}` with `variant_id` (catalog variant) and `files` (placement + file ID) ⚠️ *verify this endpoint still works for Shopify stores; the fallback is the dashboard's "Choose product" step* |
+| Link to Printful (A) | Poll `GET /sync/products/@{shopify_product_numeric_id}` until Printful has imported the product. Then, for each Shopify variant, call `PUT /sync/variant/@{shopify_variant_numeric_id}` with `variant_id` (catalog variant) and `files: [{ type, id \| url }]`. You can also set `retail_price`, `sku`, `options` and `is_ignored`. **Limit: 10 requests per 60 seconds, with a 60-second lockout if exceeded.** A 20-variant product takes about 2 minutes to link, so run linking from a rate-limited queue. This is v1 only; v2 has no sync-variant endpoints. |
 | Go live | Shopify `productUpdate` → `status: ACTIVE`, `publishablePublish` to Online Store |
 
 ### 5.3 Orders and fulfillment
@@ -402,23 +424,33 @@ with tracking. This system only reads:
 | Check cost before submitting | Printful `POST /orders/estimate-costs` |
 | Create order | Printful `POST /orders` with `external_id` = Shopify order ID, `recipient`, `items[{ variant_id, quantity, files }]`. Create as a draft; confirm with `POST /orders/{id}/confirm` after checks pass. |
 | Cancel | Printful `DELETE /orders/{id}` (only before production) |
-| Push tracking | Shopify `fulfillmentCreate` on the order's fulfillment order, with `trackingInfo { company, number, url }` and `notifyCustomer: true` |
+| Push tracking | Shopify `fulfillmentCreate` (`fulfillmentCreateV2` is deprecated) on the order's fulfillment order, with `trackingInfo { company, number, url }`. Set `notifyCustomer: true` explicitly, because it defaults to `false`. |
 
 ### 5.4 Limits to design around
 - **Shopify GraphQL:** cost-based throttling. Read
   `extensions.cost.throttleStatus` on every response and back off before
   hitting zero. Use bulk operations for catalog-wide reads.
-- **Shopify products:** at most 3 options per product. Title ≤ 255 chars. The
-  variant cap per product depends on the API version (it was raised from 100);
-  check the current limit if you offer many colors × sizes.
-- **Shopify variant creation:** Shopify throttles how many variants a store can
-  create per day once it has many products, which matters when fanning out one
-  design to many blanks. Spread launches over time.
-- **Printful:** about 120 requests per minute on v1, returns `429` when over.
-  The mockup generator has its own, lower limit. Queue mockup tasks and retry
-  with backoff. ⚠️ *verify current numbers*
-- **Webhook timeouts:** Shopify expects a 2xx within 5 seconds. Acknowledge
-  first, then process from a queue.
+- **Shopify products:** at most 3 options and, by default, 2,048 variants per
+  product. In practice Printful's limit of 100 sync variants per product is
+  the one you'll hit first.
+- **Shopify variant creation:** once a store has 500,000 variants, it can
+  create at most 10,000 new variants per day. Shopify Plus stores are exempt.
+  This only matters for a very large catalog.
+- **Printful general:** 120 requests per minute per store, over a rolling
+  60-second window. Over the limit you get `429` with `Retry-After`. Read
+  `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`
+  instead of hardcoding the limit, since some accounts have higher agreed
+  limits. v2 uses a leaky bucket with the same default of about 120 per
+  minute.
+- **Printful mockup generator (v1):** 10 requests per 60 seconds for
+  established stores and 2 per 60 seconds for new stores, with a 60-second
+  lockout if exceeded. There's also a cap of 20,000 generated files per
+  account per 24 hours.
+- **Printful sync variant updates:** 10 requests per 60 seconds, with a
+  60-second lockout (see 5.2).
+- **Webhook timeouts:** Shopify allows 1 second to connect and 5 seconds for
+  the whole request, and treats any non-2xx (including 3xx) as a failure.
+  Acknowledge first, then process from a queue.
 
 ---
 
@@ -469,22 +501,26 @@ without a deploy.
     - shopify.collection_add: niche.shopify_collection_id
 
 - id: link_to_printful                   # A only
-  on: printful.product_synced
-  do: [ printful.put_sync_variants ]      # catalog variant + files for each Shopify variant
+  on: schedule.every_10_minutes
+  if: "product.status == 'linking'"
+  do:
+    - printful.get_sync_product: "@{product.shopify_product_numeric_id}"   # 404 until imported
+    - if: "imported"
+      do: [ enqueue: { job: put_sync_variants, rate_limit: "10/60s" } ]  # catalog variant + files per variant
 
 - id: link_timeout
   on: schedule.hourly
-  if: "product.status == 'linking' && product.updated_age_minutes > 60"
+  if: "product.status == 'linking' && product.updated_age_minutes > 360"  # import can take hours
   do: [ set_status: link_failed, notify: product_link_failed ]
 
 - id: activate_when_fully_synced
-  on: printful.product_updated
+  on: printful.sync_variants_linked
   if: "product.variants.every(v => v.sync_status == 'synced')"
   do: [ shopify.product_update: { status: ACTIVE }, shopify.publish: online_store ]
 
 # ── Stock and cost ────────────────────────────────────────────────
 - id: out_of_stock_variant
-  on: printful.stock_updated
+  on: printful.catalog_stock_updated
   do: [ disable_matching_shopify_variants ]   # set inventory policy so it can't be bought
 
 - id: reprice_on_cost_change
@@ -498,7 +534,7 @@ without a deploy.
 
 - id: risky_order_hold
   on: shopify.orders_paid
-  if: "order.risk_recommendation != 'ACCEPT'"
+  if: "order.risk_recommendation in ['INVESTIGATE', 'CANCEL']"
   do: [ notify: order_risky ]   # In A, turn off Printful auto-confirm, or approve risky orders by hand
 
 - id: order_not_imported
@@ -511,7 +547,7 @@ without a deploy.
   do: [ set_status: needs_review, notify: { template: printful_order_problem, include: reason } ]
 
 - id: record_shipment
-  on: printful.package_shipped
+  on: printful.shipment_sent
   do: [ create_shipment, update_order_status ]
 
 - id: verify_tracking_reached_shopify
@@ -522,7 +558,7 @@ without a deploy.
 # ── Orders (B: drive) ─────────────────────────────────────────────
 - id: submit_to_printful                 # B only
   on: shopify.orders_paid
-  if: "order.risk_recommendation == 'ACCEPT'"
+  if: "order.risk_recommendation in ['ACCEPT', 'NONE']"
   do:
     - printful.estimate_costs
     - if: "printful_costs.total <= order.totals.total * 0.75"
@@ -531,7 +567,7 @@ without a deploy.
       do: [ printful.create_order: { confirm: false }, set_status: on_hold, notify: cost_too_high ]
 
 - id: push_tracking                      # B only
-  on: printful.package_shipped
+  on: printful.shipment_sent
   do: [ shopify.fulfillment_create: { notify_customer: true } ]
 
 - id: cancel_at_printful                 # B only
@@ -541,11 +577,11 @@ without a deploy.
 
 # ── After the sale ────────────────────────────────────────────────
 - id: review_request
-  on: printful.package_shipped
-  do: [ schedule: { in: 10d, action: email_customer, template: review_request } ]
+  on: printful.shipment_delivered
+  do: [ schedule: { in: 3d, action: email_customer, template: review_request } ]
 
 - id: returned_package
-  on: printful.package_returned
+  on: printful.shipment_returned
   do: [ open_issue: returned_to_sender, notify: package_returned ]
 
 - id: retire_dead_products
@@ -618,13 +654,18 @@ it under 5%.
   In A, use Printful's billing method limit and manual approval for orders
   above a set amount.
 - **Webhook security:**
-  - Shopify: verify `X-Shopify-Hmac-Sha256` (base64 HMAC-SHA256 of the raw
-    body with the app's client secret) before parsing. Deduplicate on
-    `X-Shopify-Webhook-Id`.
-  - Printful: don't treat a webhook body as trusted on its own. ⚠️ *Check the
-    current docs for signing.* At minimum, use a long random secret in the
-    webhook URL path and re-fetch the order or product from the Printful API
-    before acting on it.
+  - Shopify: verify `X-Shopify-Hmac-SHA256` (base64 HMAC-SHA256 of the raw,
+    unparsed body with the app's client secret) with a timing-safe compare
+    before parsing. Deduplicate on `X-Shopify-Webhook-Id`.
+  - Printful v2: compute HMAC-SHA256 of the event body with the
+    configuration's secret key and compare it to the hex value in
+    `x-pf-webhook-signature`. `x-pf-webhook-public-key` (base64) says which
+    configuration sent it. The API returns `secret_key` as hex, so decode it
+    to bytes before using it as the HMAC key. Reject events with a missing or
+    invalid signature.
+  - Printful v1 (if you use it at all): it's unsigned. Put a long random
+    secret in the URL path, and re-fetch the order from the API before acting
+    on the event.
   - Return 2xx right away and process from a queue.
 - **PII:** in A, don't store customer addresses at all. In B, store only what
   the Printful order needs and delete it 90 days after the order closes. Never
