@@ -21,7 +21,7 @@ function catsReady(){
   return a.cats;
 }
 function kwCat(text){ for (const [c, re] of CAT_KW) if (re.test(text || "")) return c; return ""; }
-catOfTask = function(t){
+function catOfTask(t){
   if (!t) return "אחר";
   if (t.cat && AS().cats.some(c => c.n === t.cat)) return t.cat;
   const a = AREA2CAT[t.area] || t.area;

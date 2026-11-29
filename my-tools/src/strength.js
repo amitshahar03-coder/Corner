@@ -552,25 +552,3 @@ function stFigHtml(it){
 }
 
 /* חיבור לניווט: לשוניות כוח והתקדמות במקום המסלול הישן (נשאר כארכיון) */
-const stRenderOrig = render;
-render = function(){
-  if (app === 'workout' && ['str','strp','run','climb'].indexOf(tab) < 0) tab = 'strp';
-  if (app === 'workout' && (tab === 'str' || tab === 'strp')){
-    renderNav(); renderSeg(); $('hero').hidden = true;
-    if (tab === 'str') renderStr(); else renderStrP();
-    return;
-  }
-  stRenderOrig();
-};
-const stSegOrig = renderSeg;
-renderSeg = function(){
-  if (app === 'workout'){
-    const T = [['strp','🧙 דף דמות'],['str','כוח'],['run','ריצה 10K'],['climb','טיפוס']], el = $('seg');
-    el.hidden = false;
-    el.innerHTML = T.map(([k, t]) => `<button data-act='tab' data-tab='${k}'${tab === k ? ' aria-current=page' : ''}>${t}</button>`).join('');
-    return;
-  }
-  stSegOrig();
-};
-tab = 'strp';
-render();

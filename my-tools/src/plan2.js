@@ -14,7 +14,7 @@ function dayPlace(ds, dir){
   if (id === "none") return null;
   return placeById(id) || placeById(def);
 }
-commuteMin = function(ds, dir){
+function commuteMin(ds, dir){
   if (!ds){ const p = placeById((placesOf(), AS().defFrom)); return p ? Math.max(0, +p.m || 0) : 0; }
   const p = dayPlace(ds, dir === "back" ? "back" : "go");
   return p ? Math.max(0, +p.m || 0) : 0;
@@ -79,7 +79,7 @@ function placesSettings(){
 
 /* ---------- צ׳קליסט מול לוז ---------- */
 function modeOf(t){ return t.mode || (kindOf(t) === "daily" ? "list" : "cal"); }
-bankTasks = function(T){
+function bankTasks(T){
   return home.tasks.filter(t => { const k = kindOf(t); return modeOf(t) !== "list" && (k === "once" || k === "weekly" || k === "monthly" || k === "yearly") && !taskDone(t, taskInfo(t, T), T) && !home.plan.some(b => b.tid === t.id && !b.done); })
     .sort((a, b) => (taskInfo(a, T).sched ? taskInfo(a, T).sched.getTime() : 9e15) - (taskInfo(b, T).sched ? taskInfo(b, T).sched.getTime() : 9e15));
 };

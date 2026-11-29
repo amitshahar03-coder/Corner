@@ -120,7 +120,6 @@ function AS(){
   if (a.commute == null) a.commute = 30;
   return a;
 }
-function commuteMin(){ return Math.max(0, +AS().commute || 0); }
 function catInfo(n){ const c = AS().cats.find(x => x.n === n); return c || {n:n || "אחר", c:"#94a3b8", g:0}; }
 function catOfBlock(b){
   if (b.cat) return b.cat;
@@ -128,7 +127,6 @@ function catOfBlock(b){
   if (t){ const a = AREA2CAT[t.area] || t.area; if (AS().cats.some(c => c.n === a)) return a; }
   return "אחר";
 }
-function catOfTask(t){ const a = t && (AREA2CAT[t.area] || t.area); return AS().cats.some(c => c.n === a) ? a : "אחר"; }
 function weekReview(ds){
   const ws = weekStart(pdate(ds)), from = ymd(ws), to = ymd(addDays(ws, 6)), cats = AS().cats;
   const bs = home.plan.filter(b => b.d >= from && b.d <= to && !b.aux && b.kind !== "event" && b.st !== "cancel");
