@@ -282,11 +282,69 @@ function idbOpen(){ return new Promise((res,rej)=>{ try{ const r = indexedDB.ope
 async function idbPut(str){ const db = await idbOpen(); return new Promise((res,rej)=>{ const tx = db.transaction('kv','readwrite'); tx.objectStore('kv').put(str,KEY); tx.oncomplete = ()=>{ db.close(); res(true); }; tx.onerror = ()=>rej(tx.error); }); }
 async function idbGet(){ const db = await idbOpen(); return new Promise((res,rej)=>{ const q = db.transaction('kv').objectStore('kv').get(KEY); q.onsuccess = ()=>{ db.close(); res(q.result); }; q.onerror = ()=>rej(q.error); }); }
 function statusText(){
+  if(typeof cloud !== 'undefined' && cloud.user){
+    if(cloud.err==='big') return '⚠️ הנתונים גדולים מדי לענן, נשמר רק בטלפון';
+    if(cloud.err) return '⚠️ אין חיבור לענן כרגע, נשמר בטלפון ויעלה אחר כך';
+    if(cloud.ready){ const tc = cloud.at ? new Date(cloud.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}) : ''; return '☁️ נשמר בענן' + (tc ? ' · ' + tc : ''); }
+    return '☁️ מתחברת לענן…';
+  }
   if(store.ls===false && store.idb===false) return '⚠️ הנתונים לא נשמרים בדפדפן הזה';
   const t = store.at ? new Date(store.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}) : '';
   return '💾 נשמר בטלפון הזה' + (t ? ' · ' + t : '');
 }
 function paintStatus(){ const el = document.getElementById('sv'); if(el) el.textContent = statusText(); }
+
+/* ☁️ שמירה בענן (Firebase). כל מכשיר שומר גם מקומית; הענן מחזיק עותק וגיבוי יומי */
+const FB_CFG = {apiKey:"AIzaSyBoMDcR7ulf5xP4sBpFh68mk35NFddD9WM", authDomain:"corner-78783.firebaseapp.com", projectId:"corner-78783", storageBucket:"corner-78783.firebasestorage.app", messagingSenderId:"606740733671", appId:"1:606740733671:web:5c3bf4354b0d2a5cd78c42"};
+const cloud = {on:false, user:null, ready:false, at:0, err:'', m:null, t:null};
+const SYNC_KEY = KEY + '-sync', SNAP_KEY = KEY + '-snap';
+async function cloudInit(){
+  if(!FB_CFG) return;
+  try{
+    const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    const [a, au, fs] = await Promise.all([import(V+'firebase-app.js'), import(V+'firebase-auth.js'), import(V+'firebase-firestore.js')]);
+    const app = a.initializeApp(FB_CFG), auth = au.getAuth(app), db = fs.getFirestore(app);
+    cloud.m = {au, fs, auth, db}; cloud.on = true;
+    au.getRedirectResult(auth).catch(()=>{});
+    au.onAuthStateChanged(auth, async u => { cloud.user = u; cloud.ready = false; cloud.err = ''; if(u) await cloudPull(); render(); });
+    render();
+  }catch(e){ cloud.err = 'load'; paintStatus(); }
+}
+function cloudRef(day){ const {fs, db} = cloud.m; return day ? fs.doc(db, 'corner', cloud.user.uid, 'days', day) : fs.doc(db, 'corner', cloud.user.uid); }
+async function cloudPull(){
+  if(!cloud.user) return;
+  try{
+    const snap = await cloud.m.fs.getDoc(cloudRef());
+    const first = localStorage.getItem(SYNC_KEY) !== cloud.user.uid;
+    if(snap.exists()){
+      const c = snap.data(), o = JSON.parse(c.data);
+      if(first || (o._ts||0) > (S._ts||0)){
+        if(first && S._ts){ try{ localStorage.setItem(KEY+'-before-cloud', JSON.stringify(S)); }catch(e){} }
+        S = merge(o); const str = JSON.stringify(S);
+        try{ localStorage.setItem(KEY, str); }catch(e){}
+        idbPut(str).catch(()=>{});
+        cloud.at = o._ts || Date.now();
+      } else if((S._ts||0) > (o._ts||0)){ cloud.ready = true; localStorage.setItem(SYNC_KEY, cloud.user.uid); await cloudPush(); return; }
+      else cloud.at = o._ts || 0;
+    } else if(S._ts){ cloud.ready = true; localStorage.setItem(SYNC_KEY, cloud.user.uid); await cloudPush(); return; }
+    cloud.ready = true; localStorage.setItem(SYNC_KEY, cloud.user.uid);
+  }catch(e){ cloud.err = 'pull'; }
+  paintStatus();
+}
+async function cloudPush(){
+  if(!cloud.user || !cloud.ready) return;
+  const str = JSON.stringify(S);
+  if(str.length > 900000){ cloud.err = 'big'; paintStatus(); return; }
+  try{
+    const {fs} = cloud.m, doc = {data:str, ts:S._ts||Date.now(), at:fs.serverTimestamp()};
+    await fs.setDoc(cloudRef(), doc);
+    const today = dk();
+    if(localStorage.getItem(SNAP_KEY) !== today){ await fs.setDoc(cloudRef(today), doc); localStorage.setItem(SNAP_KEY, today); }
+    cloud.at = doc.ts; cloud.err = '';
+  }catch(e){ cloud.err = 'push'; }
+  paintStatus();
+}
+function cloudLater(now){ if(!cloud.ready) return; clearTimeout(cloud.t); if(now) cloudPush(); else cloud.t = setTimeout(cloudPush, 1500); }
 let idbT;
 function save(now){
   S._ts = Date.now(); const str = JSON.stringify(S); store.at = S._ts;
@@ -294,10 +352,11 @@ function save(now){
   clearTimeout(idbT);
   const go = ()=>{ idbPut(str).then(()=>{ store.idb = true; paintStatus(); }).catch(()=>{ store.idb = false; paintStatus(); }); };
   if(now) go(); else idbT = setTimeout(go, 400);
+  cloudLater(now);
   paintStatus();
 }
 window.addEventListener('pagehide', ()=>save(true));
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') save(true); });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') save(true); else if(cloud.ready) cloudPull().then(render); });
 
 let moneyDate = '', moneyHow = '', moneyAmt = '';
 let tab = 'home', jdate = dk(), idea = '', surprise = '', wOff = 0, WT = [], W = null, CI = null, tmr = null;
@@ -908,8 +967,10 @@ function home(){
     <button class="btn small" style="margin-top:8px" data-a="tab" data-tab="write">ליומן</button>
   </div>
   <p class="sub center" id="sv" style="margin:14px 0 0">${statusText()}</p>
+  ${cloud.on && !cloud.user ? `<div class="center" style="margin-top:8px"><button class="btn small soft" data-a="cloudin">☁️ להתחבר לשמירה בענן</button></div>` : ''}
   <details class="card"><summary>שמירה וגיבוי</summary>
-    <p class="sub">הכול נשמר רק בטלפון הזה, ואף אחד אחר לא רואה את מה שכתבת. כדי לא לאבד, אפשר להעתיק גיבוי ולשמור אותו למשל בהערות.</p>
+    ${cloud.user ? `<p class="sub">☁️ הכול נשמר גם בענן, בחשבון ${esc(cloud.user.email||'')}. אם הטלפון מתחלף או האייקון נמחק, מתחברים שוב ואז הכול חוזר.</p>
+    <div class="row wrap"><button class="btn small ghost" data-a="cloudnow">לשמור בענן עכשיו</button><button class="btn small ghost" data-a="cloudout">התנתקות מהענן</button></div>` : `<p class="sub">הכול נשמר רק בטלפון הזה, ואף אחד אחר לא רואה את מה שכתבת. כדי לא לאבד, אפשר להעתיק גיבוי ולשמור אותו למשל בהערות.</p>`}
     <div class="row wrap"><button class="btn small soft" data-a="bshare">שיתוף גיבוי (לשמור בהערות או בקבצים)</button><button class="btn small ghost" data-a="backup">העתקה</button></div>
     <textarea id="restore" placeholder="לשחזור: הדביקי כאן גיבוי" style="margin-top:8px;min-height:60px"></textarea>
     <button class="btn small ghost" style="margin-top:6px" data-a="restore">שחזור</button>
@@ -1532,6 +1593,12 @@ function showLetter(){
 /* ===== פעולות ===== */
 const goto = (t) => { tab = t; render(); window.scrollTo(0,0); return 0; };
 const A = {
+  cloudin: async ()=>{ if(!cloud.on) return 0; const {au, auth} = cloud.m, pr = new au.GoogleAuthProvider();
+    try{ await au.signInWithPopup(auth, pr); toast('מחוברת לענן ☁️'); }
+    catch(e){ if(e && /popup-blocked|operation-not-supported/.test(e.code||'')){ try{ await au.signInWithRedirect(auth, pr); }catch(_){} } else if(!/popup-closed|cancelled/.test((e&&e.code)||'')) toast('לא הצלחתי להתחבר, נסי שוב'); }
+    return 0; },
+  cloudnow: async ()=>{ save(true); await cloudPush(); toast(cloud.err ? 'אין חיבור לענן כרגע' : 'נשמר בענן ☁️'); return 0; },
+  cloudout: async ()=>{ if(!confirm('להתנתק מהענן? הנתונים יישארו בטלפון.')) return 0; await cloud.m.au.signOut(cloud.m.auth); localStorage.removeItem(SYNC_KEY); render(); return 0; },
   tab:(d)=>{ tab=d.tab; render(); window.scrollTo(0,0); },
   tosum:()=>{ wmode='sum'; sumP='week'; sumOff=0; goto('write'); return 0; },
   wm:(d)=>{ wmode=d.k; },
@@ -1777,6 +1844,7 @@ document.addEventListener('input', ev => {
 
 store.ls = lsTest();
 render();
+cloudInit();
 fxFetch(false);
 if(SHOW_LETTER && !S.seenLetter) showLetter();
 (async()=>{
