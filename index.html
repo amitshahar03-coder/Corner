@@ -238,7 +238,7 @@ function defaults(){
     bank:{ me:[], plan:[], routine:[] }, ed:{},
     chores:[], choreDone:{}, wishes:[],
     todos:[],
-    money:{ cycleDay:10, earn:{}, skip:{}, ladder:[{min:2500,days:4},{min:4000,days:3}], budget:0, prices:[], spent:{}, alloc:{fun:0,invest:0,liquid:0}, incomeOv:0, reserve:{cur:8650,goal:10000}, plan:{cash:3000,sal:2100}, splitPre:{fun:45,sav:27,inv:28}, splitPost:{fun:16,sav:42,inv:42}, fx:{rate:3.2, date:'', man:false}, stk:{ amt:0, stocks:[{id:'s1',t:'VOO',g:'sav',w:8.8},{id:'s2',t:'KO',g:'sav',w:10.6},{id:'s3',t:'JNJ',g:'sav',w:10.6},{id:'s4',t:'QQQM',g:'inv',w:12},{id:'s5',t:'AMZN',g:'inv',w:7.6},{id:'s6',t:'GOOG',g:'inv',w:7.6},{id:'s7',t:'AXP',g:'inv',w:7.6},{id:'s8',t:'AAPL',g:'inv',w:7.6},{id:'s9',t:'MSFT',g:'inv',w:7.6},{id:'s10',t:'NVDA',g:'inv',w:20}], dep:{}, log:[] } },
+    money:{ cycleDay:10, earn:{}, skip:{}, ladder:[{min:2500,days:4},{min:4000,days:3}], budget:0, prices:[], spent:{}, alloc:{fun:0,invest:0,liquid:0}, incomeOv:0, reserve:{cur:0,goal:10000}, plan:{cash:0,sal:0}, splitPre:{fun:45,sav:27,inv:28}, splitPost:{fun:16,sav:42,inv:42}, fx:{rate:3.2, date:'', man:false}, stk:{ amt:0, stocks:[{id:'s1',t:'VOO',g:'sav',w:8.8},{id:'s2',t:'KO',g:'sav',w:10.6},{id:'s3',t:'JNJ',g:'sav',w:10.6},{id:'s4',t:'QQQM',g:'inv',w:12},{id:'s5',t:'AMZN',g:'inv',w:7.6},{id:'s6',t:'GOOG',g:'inv',w:7.6},{id:'s7',t:'AXP',g:'inv',w:7.6},{id:'s8',t:'AAPL',g:'inv',w:7.6},{id:'s9',t:'MSFT',g:'inv',w:7.6},{id:'s10',t:'NVDA',g:'inv',w:20}], dep:{}, log:[] } },
     workout:{ fit:'', done:{core:0,legs:0,glutes:0,arms:0,back:0}, boss:0, adj:0, hist:[], ext:[], like:{}, dislike:{} }
   };
 }
@@ -247,7 +247,13 @@ function merge(o){
   s.workout = Object.assign(defaults().workout, o.workout||{}); s.workout.done = Object.assign(defaults().workout.done, (o.workout||{}).done||{});
   s.money = Object.assign(defaults().money, o.money||{}); s.money.alloc = Object.assign({fun:0,invest:0,liquid:0}, (o.money||{}).alloc||{});
   ['reserve','plan','splitPre','splitPost','fx','stk'].forEach(k => { s.money[k] = Object.assign({}, defaults().money[k], (o.money||{})[k]||{}); });
-  if(!s.money.stk.seeded){ const OPEN={s1:1875,s2:2187,s3:2187,s4:2500,s5:1583,s6:1583,s7:1583,s8:1583,s9:1583,s10:4166}, r = s.money.fx.rate>0 ? s.money.fx.rate : 3.2; Object.keys(OPEN).forEach(id => { if(!s.money.stk.dep[id]) s.money.stk.dep[id] = {ils:OPEN[id], usd:OPEN[id]/r}; }); s.money.stk.seeded = true; }
+  /* תיקון 19.12: מוחק רק מספרים לדוגמה שהגרסה הקודמת מילאה, לא נתונים שהוזנו */
+  if(!s.money.seedFix){ const OPEN={s1:1875,s2:2187,s3:2187,s4:2500,s5:1583,s6:1583,s7:1583,s8:1583,s9:1583,s10:4166}, K = s.money.stk;
+    if(K.seeded && !(K.log||[]).length && Object.keys(K.dep||{}).every(id => OPEN[id]!==undefined && Math.round(K.dep[id].ils)===OPEN[id])) K.dep = {};
+    delete K.seeded;
+    if(+s.money.plan.cash===3000 && +s.money.plan.sal===2100) s.money.plan = {cash:0, sal:0};
+    if(+s.money.reserve.cur===8650 && +s.money.reserve.goal===10000) s.money.reserve.cur = 0;
+    s.money.seedFix = true; }
   if(!Array.isArray(s.todos)) s.todos = [];
   s.routine = Object.assign(defaults().routine, o.routine||{});
   s.bank = Object.assign(defaults().bank, o.bank||{});
