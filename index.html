@@ -1437,12 +1437,34 @@ function moneyV(){
   ${MS?`<div class="card"><h3>הממוצעים שלי 📊</h3>
     <div class="stats"><div><b>${fm(MS.perShift)}</b><span>למשמרת</span></div><div><b>${fm(MS.perDay)}</b><span>ליום (כולל חופשיים)</span></div><div><b>${fm(MS.perWeek)}</b><span>לשבוע</span></div><div><b>${fm(MS.perMonth)}</b><span>לחודש</span></div></div>
     <p class="sub" style="margin:8px 0 0">לפי ${MS.n} משמרות, ${MS.weeks} שבועות ו-${MS.months} מחזורי שכר.</p></div>`:''}
+  <div class="card sage"><h3>זמן לנוח?</h3><p>${restMsg}</p></div>
   ${D.missing.length?`<div class="card"><h3>ימי עבודה שעוד לא רשמת</h3><div>${D.missing.map(k=>`<button class="chip" data-a="edate" data-d="${k}">${DAYS[pd(k).getDay()]} ${fmtD(pd(k))}</button>`).join('')}</div></div>`:''}
   <div class="card"><h3>לרשום יום עבודה</h3>
     <input type="date" id="e-date" value="${date}" style="margin-bottom:8px">
     ${earnForm(date)}
     ${date===dk()?`<button class="btn small ghost" style="margin-top:8px" data-a="eskip" data-d="${date}">לא עבדתי היום</button>`:''}
     ${recent.length?`<div style="margin-top:10px">${recent.map(([d,v])=>`<div class="item" style="align-items:flex-start"><span class="grow">${DAYS[pd(d).getDay()]} ${fmtD(pd(d))}${v.how?` <span class="tag t2">${(HOWS.find(h=>h[0]===v.how)||[,''])[1]}</span>`:''}${v.note?`<br><span class="sub">${esc(v.note)}</span>`:''}</span><b>${fm(v.amt)}</b><button class="x" data-a="edel" data-d="${d}">×</button></div>`).join('')}</div>`:''}
+  </div>
+  <div class="card sage"><h3>לאן הכסף הולך 🧭</h3>
+    <p style="opacity:.85;font-size:15px;margin:0 0 8px">מתוך ההכנסה, אני קובעת כמה למותרות וכמה להשקעות. מה שנשאר הולך לחיסכון.</p>
+    <p class="sub" style="color:inherit;margin:0 0 4px">הכנסה לחישוב: <b>${fm(income)}</b> ${m.incomeOv>0?'(ידני)':'(מה שהרווחתי במחזור)'}</p>
+    <div class="row wrap">
+      <input type="text" inputmode="numeric" id="al-inc" placeholder="הכנסה ידנית (לא חובה)" value="${m.incomeOv||''}" style="flex:1 1 140px">
+      <input type="text" inputmode="numeric" id="al-fun" placeholder="מותרות" value="${fun||''}" style="flex:1 1 90px">
+      <input type="text" inputmode="numeric" id="al-inv" placeholder="השקעות" value="${inv||''}" style="flex:1 1 90px">
+      <input type="text" inputmode="numeric" id="al-liq" placeholder="עו״ש נזיל" value="${+al.liquid||''}" style="flex:1 1 90px">
+    </div>
+    <button class="btn small" style="margin-top:8px" data-a="alsave">שמירה</button>
+    ${over?`<p style="margin-top:8px">⚠️ המותרות וההשקעות יחד גדולים מההכנסה, אז אין מה לחסוך החודש.</p>`:''}
+    ${income>0?`<div class="split"><i style="width:${seg(fun)}%;background:var(--butter)"></i><i style="width:${seg(inv)}%;background:var(--terra)"></i><i style="width:${seg(sav)}%;background:var(--sage)"></i></div>`:''}
+    <div class="stats" style="margin-top:10px">
+      <div><b>${fm(fun)}</b><span>🎀 תקציב מותרות</span></div>
+      <div><b>${fm(inv)}</b><span>📈 השקעות</span></div>
+      <div><b>${fm(sav)}</b><span>🏦 חיסכון</span></div>
+      <div><b>${fm(+al.liquid||0)}</b><span>💧 עו״ש נזיל</span></div>
+    </div>
+    ${fun?`<p style="margin:10px 0 4px">הוצאתי מהמותרות: <b>${fm(D.spent)}</b> · נשארו <b>${fm(Math.max(0,funLeft))}</b></p>
+      <div class="row"><input type="text" inputmode="numeric" id="fs" placeholder="הוצאתי על משהו נעים"><button class="btn small soft" data-a="fspend">+</button></div>`:''}
   </div>
   ${portfolioCard(moneyPlan())}
   <p class="sub center" style="margin:12px 0">הנתונים נשמרים רק אצלך בטלפון.</p>`;
