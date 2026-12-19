@@ -4,21 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>הפינה שלי</title>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Varela+Round&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FFF4FD">
 <style>
 :root{
-  --bg:#FBF4EA; --card:#FFFDF8; --ink:#4A3B32; --muted:#8C7A6B; --line:#EADBC8;
-  --terra:#C8745A; --terra-d:#B0603F; --sage:#8FA88A; --sage-l:#E4EDDF; --butter:#F6E3B4; --blush:#F6DAD0;
-  --shadow:0 6px 20px rgba(120,80,50,.09);
+  --bg:#FFF4FD; --card:#FFFFFF; --ink:#3A2E3F; --muted:#8E7F92; --line:#F3E3EE;
+  --terra:#F4ADCF; --terra-d:#C9558F; --sage:#8FD9A8; --sage-l:#E3FADC; --butter:#FEF7C5; --blush:#FFD3E7;
+  --lil:#F5D1EF; --peri:#DADDFF; --shadow:0 6px 18px rgba(201,85,143,.09);
 }
 @media (prefers-color-scheme:dark){
-  :root{ --bg:#2B231E; --card:#362C26; --ink:#F3E8DA; --muted:#BBA894; --line:#4A3D34;
-    --terra:#E08E73; --terra-d:#D07C60; --sage:#9DB898; --sage-l:#3C4638; --butter:#5A4A2C; --blush:#5A3D36; --shadow:0 6px 20px rgba(0,0,0,.3); }
+  :root{ --bg:#2A2230; --card:#372D3E; --ink:#FBEFF7; --muted:#C9B8CF; --line:#4A3E52;
+    --terra:#F4ADCF; --terra-d:#F7B6D6; --sage:#7CC795; --sage-l:#34503A; --butter:#5B5230; --blush:#5A3D4E; --lil:#55405A; --peri:#3F4370; --shadow:0 6px 20px rgba(0,0,0,.3); }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{
-  font-family:'Assistant',system-ui,sans-serif; color:var(--ink); line-height:1.5; font-size:16px;
+  font-family:'Rubik',system-ui,sans-serif; color:var(--ink); line-height:1.5; font-size:16px;
   background:
     radial-gradient(420px 300px at 100% -40px, var(--blush), transparent 70%),
     radial-gradient(380px 280px at 0% 120px, var(--butter), transparent 70%),
@@ -26,7 +30,7 @@ body{
   background-repeat:no-repeat; min-height:100vh;
 }
 #app{max-width:520px;margin:0 auto;padding:20px 16px calc(100px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:'Varela Round','Assistant',sans-serif;font-weight:400;margin:0}
+h1,h2,h3{font-family:'Fredoka','Rubik',sans-serif;font-weight:600;margin:0}
 h1{font-size:28px;line-height:1.2}
 h2{font-size:21px;margin-bottom:4px}
 h3{font-size:17px;margin-bottom:6px}
@@ -46,7 +50,7 @@ input[type=text],input[type=date],textarea{
 textarea{min-height:90px}
 input:focus,textarea:focus{border-color:var(--terra)}
 ::placeholder{color:var(--muted);opacity:.7}
-.btn{font:inherit;font-weight:600;border:none;border-radius:14px;padding:10px 16px;cursor:pointer;background:var(--terra);color:#fff;white-space:nowrap}
+.btn{font:inherit;font-weight:600;border:none;border-radius:14px;padding:10px 16px;cursor:pointer;background:var(--terra);color:#3A2E3F;white-space:nowrap}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.ghost{background:transparent;color:var(--terra);border:1.5px solid var(--terra)}
@@ -57,7 +61,7 @@ input:focus,textarea:focus{border-color:var(--terra)}
 .chip.on{background:var(--sage-l);border-color:var(--sage)}
 .chip:active{transform:scale(.97)}
 .x{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:0 6px;line-height:1}
-.moods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px}
 .mood{font:inherit;background:var(--bg);border:2px solid transparent;border-radius:16px;padding:8px 2px;cursor:pointer;text-align:center;font-size:12.5px;color:var(--ink)}
 .mood span{display:block;font-size:26px}
 .mood.on{border-color:var(--terra);background:var(--card)}
@@ -69,10 +73,10 @@ input:focus,textarea:focus{border-color:var(--terra)}
 .check.on{background:var(--sage);color:#fff}
 .check.big{width:38px;height:38px;font-size:16px}
 .done-t{text-decoration:line-through;color:var(--muted)}
-.slot{font-family:'Varela Round',sans-serif;font-size:16px;margin:14px 0 2px;color:var(--terra-d)}
+.slot{font-family:'Fredoka',sans-serif;font-size:16px;margin:14px 0 2px;color:var(--terra-d)}
 .tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
-.tabbar-in{display:flex;max-width:520px;width:100%}
-.tab{flex:1;min-width:0;font:inherit;background:none;border:none;color:var(--muted);cursor:pointer;padding:4px 0;font-size:10.5px;border-radius:14px}
+.tabbar-in{display:flex;max-width:520px;width:100%;overflow-x:auto}
+.tab{flex:1 0 50px;min-width:50px;font:inherit;background:none;border:none;color:var(--muted);cursor:pointer;padding:4px 0;font-size:10.5px;border-radius:14px}
 .tab span{display:block;font-size:20px;filter:grayscale(.6);opacity:.8}
 .tab.on{color:var(--terra-d);font-weight:700}
 .tab.on span{filter:none;opacity:1}
@@ -94,7 +98,7 @@ input:focus,textarea:focus{border-color:var(--terra)}
   background:radial-gradient(500px 400px at 80% 0, var(--blush), transparent 70%),radial-gradient(500px 400px at 10% 100%, var(--butter), transparent 70%),var(--bg)}
 #letter.show{display:flex;animation:fade .6s}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.paper{max-width:420px;background:var(--card);border-radius:8px 24px 24px 24px;padding:26px 24px;box-shadow:0 14px 40px rgba(120,80,50,.18);border:1px solid var(--line);font-family:'Varela Round','Assistant',sans-serif;font-size:18px;line-height:1.75}
+.paper{max-width:420px;background:var(--card);border-radius:8px 24px 24px 24px;padding:26px 24px;box-shadow:0 14px 40px rgba(120,80,50,.18);border:1px solid var(--line);font-family:'Fredoka','Assistant',sans-serif;font-size:18px;line-height:1.75}
 .paper .sig{margin-top:14px;text-align:left;color:var(--terra-d)}
 details summary{cursor:pointer;color:var(--muted);font-size:15px}
 .j-hist{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
@@ -153,11 +157,21 @@ details summary{cursor:pointer;color:var(--muted);font-size:15px}
 .bcol span{color:var(--muted);font-size:10px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .stats div{background:var(--bg);border-radius:14px;padding:10px;text-align:center}
-.stats b{display:block;font-size:20px;font-family:'Varela Round',sans-serif}
+.stats b{display:block;font-size:20px;font-family:'Fredoka',sans-serif}
 .stats span{font-size:12px;color:var(--muted)}
 .split{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--line);margin-top:10px}
 .split i{display:block;height:100%}
 
+
+.pet{width:52px;height:52px;border-radius:18px;object-fit:cover;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.tankc{border-top:1px dashed var(--line);padding:12px 0 4px}.tankc:first-of-type{border-top:none}
+.stkh{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 2px;font-size:14px}.stkh span{color:var(--muted);font-size:13px}
+.stkhead,.stkr{display:grid;grid-template-columns:1fr 74px 74px;gap:6px;align-items:center}
+.stkhead{margin-top:10px;font-size:12px;color:var(--muted);text-align:left}.stkhead span:first-child{text-align:right}
+.stkr{padding:6px 0;border-top:1px solid var(--line)}.stkr div span{display:block;font-size:11px}.stkr .num{text-align:left;font-weight:600;font-size:14px}
+.stkfx{display:flex;align-items:center;gap:8px;margin:10px 0 2px;flex-wrap:wrap}
+.nextinv{background:linear-gradient(160deg,#FFD3E7,#FEF7C5);color:#3A2E3F;border:none}
+.dl{font-size:12px;border-radius:999px;padding:2px 10px;font-weight:600;color:#3A2E3F;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -165,6 +179,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:15px}
 <nav class="tabbar"><div class="tabbar-in">
   <button class="tab" data-a="tab" data-tab="home"><span>🏡</span>בית</button>
   <button class="tab" data-a="tab" data-tab="week"><span>🗓️</span>שבוע</button>
+  <button class="tab" data-a="tab" data-tab="todo"><span>📝</span>משימות</button>
   <button class="tab" data-a="tab" data-tab="money"><span>💰</span>כסף</button>
   <button class="tab" data-a="tab" data-tab="work"><span>💪</span>אימון</button>
   <button class="tab" data-a="tab" data-tab="hobby"><span>🎨</span>תחביבים</button>
@@ -222,7 +237,8 @@ function defaults(){
     weeks:{}, plan:{},
     bank:{ me:[], plan:[], routine:[] }, ed:{},
     chores:[], choreDone:{}, wishes:[],
-    money:{ cycleDay:10, earn:{}, skip:{}, ladder:[{min:2500,days:4},{min:4000,days:3}], budget:0, prices:[], spent:{}, alloc:{fun:0,invest:0,liquid:0}, incomeOv:0 },
+    todos:[],
+    money:{ cycleDay:10, earn:{}, skip:{}, ladder:[{min:2500,days:4},{min:4000,days:3}], budget:0, prices:[], spent:{}, alloc:{fun:0,invest:0,liquid:0}, incomeOv:0, reserve:{cur:8650,goal:10000}, plan:{cash:3000,sal:2100}, splitPre:{fun:45,sav:27,inv:28}, splitPost:{fun:16,sav:42,inv:42}, fx:{rate:3.2, date:'', man:false}, stk:{ amt:0, stocks:[{id:'s1',t:'VOO',g:'sav',w:8.8},{id:'s2',t:'KO',g:'sav',w:10.6},{id:'s3',t:'JNJ',g:'sav',w:10.6},{id:'s4',t:'QQQM',g:'inv',w:12},{id:'s5',t:'AMZN',g:'inv',w:7.6},{id:'s6',t:'GOOG',g:'inv',w:7.6},{id:'s7',t:'AXP',g:'inv',w:7.6},{id:'s8',t:'AAPL',g:'inv',w:7.6},{id:'s9',t:'MSFT',g:'inv',w:7.6},{id:'s10',t:'NVDA',g:'inv',w:20}], dep:{}, log:[] } },
     workout:{ fit:'', done:{core:0,legs:0,glutes:0,arms:0,back:0}, boss:0, adj:0, hist:[], ext:[], like:{}, dislike:{} }
   };
 }
@@ -230,6 +246,9 @@ function merge(o){
   const d = defaults(), s = Object.assign(d, o);
   s.workout = Object.assign(defaults().workout, o.workout||{}); s.workout.done = Object.assign(defaults().workout.done, (o.workout||{}).done||{});
   s.money = Object.assign(defaults().money, o.money||{}); s.money.alloc = Object.assign({fun:0,invest:0,liquid:0}, (o.money||{}).alloc||{});
+  ['reserve','plan','splitPre','splitPost','fx','stk'].forEach(k => { s.money[k] = Object.assign({}, defaults().money[k], (o.money||{})[k]||{}); });
+  if(!s.money.stk.seeded){ const OPEN={s1:1875,s2:2187,s3:2187,s4:2500,s5:1583,s6:1583,s7:1583,s8:1583,s9:1583,s10:4166}, r = s.money.fx.rate>0 ? s.money.fx.rate : 3.2; Object.keys(OPEN).forEach(id => { if(!s.money.stk.dep[id]) s.money.stk.dep[id] = {ils:OPEN[id], usd:OPEN[id]/r}; }); s.money.stk.seeded = true; }
+  if(!Array.isArray(s.todos)) s.todos = [];
   s.routine = Object.assign(defaults().routine, o.routine||{});
   s.bank = Object.assign(defaults().bank, o.bank||{});
   s.likes = Object.assign({good:[],drain:[]}, o.likes||{});
@@ -283,7 +302,11 @@ const MOODS = [
   {k:'heavy',l:'עצובה',c:'#7aa7d9',s:'יום כבד. לא צריך לעשות הרבה. אפשר פשוט לכתוב את מה שמסתובב בראש, בלי לסדר אותו.'},
   {k:'stress',l:'לחוצה',c:'#f2a65a',s:'בואי נעצור רגע. נשימה איטית, ובעוד דקה אפשר לפרוק על דף.'},
   {k:'angry',l:'כועסת',c:'#e5675e',s:'כעס הוא רגש לגיטימי. אפשר לפרוק אותו על דף, בלי לסדר ובלי לשפוט.'},
-  {k:'energy',l:'שמחה',c:'#f6cf5a',s:'יש אנרגיה! אפשר לנצל אותה לאימון, לצעד במטרה או לנסות משהו חדש.'}
+  {k:'energy',l:'שמחה',c:'#f6cf5a',s:'יש אנרגיה! אפשר לנצל אותה לאימון, לצעד במטרה או לנסות משהו חדש.'},
+  {k:'hard',l:'קשה לי',c:'#b08968',s:'זה בסדר שקשה. היום רק דבר קטן אחד, ומותר גם לנוח.'},
+  {k:'fine',l:'בסדר',c:'#f7b7a3',s:'יום רגיל זה גם טוב. השגרה הרכה מחכה, בלי לחץ.'},
+  {k:'good',l:'טוב לי',c:'#f4a3c8',s:'איזה יופי לשמוע! אולי זה זמן טוב לתחביב או לצעד קטן במטרה.'},
+  {k:'tired',l:'עייפה',c:'#a9b1ee',s:'נשמע שמגיע לך ערב רך. מנוחה היא גם הישג.'}
 ];
 const ME_IDEAS = [
   'קפה קר במקום נעים, בלי טלפון','הליכה של 15 דקות עם מוזיקה שאני אוהבת','מקלחת ארוכה ונעימה',
@@ -649,9 +672,17 @@ let extSel = '';
 const weekDates = ws => Array.from({length:7}, (_,i) => dk(addDays(ws,i)));
 const SHIFTS = {
   morning:{l:'🌤️ בוקר', h:'11:30–17:00', free:'ערב פנוי (אחרי 17:00) ובוקר עד 11:00', w:'בערב'},
+  wait:{l:'🍽️ מלצרית ערב', h:'16:40–23:00', free:'בוקר ועד 16:00 פנוי', w:'בבוקר'},
+  phone:{l:'📞 טלפנית', h:'18:30–22:30', free:'פנוי עד 18:00', w:'עד הערב'},
+  bar:{l:'🍸 בר', h:'19:00–22:30', free:'פנוי עד 18:30', w:'עד הערב'}
+};
+/* משמרות ישנות שכבר נשמרו בשבועות קודמים */
+const OLD_SHIFTS = {
   evening:{l:'🌙 ערב', h:'17:00–22:30', free:'בוקר ועד 16:30 פנוי', w:'בבוקר'},
   double:{l:'⏱️ כפולה', h:'11:30–22:30', free:'יום מלא, בלי חלון פנוי. מותר פשוט לנוח אחריו', w:''}
 };
+const SH = k => SHIFTS[k] || OLD_SHIFTS[k] || null;
+const isEve = k => ['evening','wait','phone','bar'].includes(k);
 const shiftOf = (cfg,date) => cfg && cfg.shift ? cfg.shift[pd(date).getDay()] : '';
 function nextGroup(dateStr){
   const ws = pd(wkOf(dateStr)), planned = {};
@@ -697,7 +728,7 @@ function makeItem(kind,date){
     else t = w.length ? pick(w).t : pick(bankEff('hs'));
     return {id:uid(), kind, t:'🎨 לנסות: '+t.replace(/^שוב: /,'שוב: '), done:false};
   }
-  if(kind==='me') return {id:uid(), kind, t:'☕ '+pick(mePool()), done:false};
+  if(kind==='me') return {id:uid(), kind, t:'🧘‍♀️ '+pick(mePool()), done:false};
   if(kind==='together') return {id:uid(), kind, t:'💞 '+pick(bankEff('ht')), done:false};
   if(kind==='chore'){ const c = choreSuggest(1)[0]; const t = c ? c.t : 'לסדר פינה קטנה אחת'; return {id:uid(), kind, c:t, t:'🧹 '+t, done:false}; }
   if(kind==='wish'){ const w = S.wishes.filter(x=>!x.done); return {id:uid(), kind:'me', t:'✨ '+(w.length ? pick(w).t : pick(mePool())), done:false}; }
@@ -714,9 +745,9 @@ function suggestWeek(ws){
     const work = c.work.includes(pd(d).getDay()), sh = shiftOf(c,d);
     if(work && (!sh || sh==='double')) return;
     let kind = seq[n % seq.length]; n++;
-    if(work && kind==='workout' && sh==='evening') kind = 'me';
+    if(work && kind==='workout' && isEve(sh)) kind = 'me';
     addPlan(d, kind);
-    if(work){ const it = S.plan[d][S.plan[d].length-1]; it.t += ' · '+SHIFTS[sh].w; }
+    if(work){ const it = S.plan[d][S.plan[d].length-1], z = SH(sh); if(z && z.w) it.t += ' · '+z.w; }
   });
   return n;
 }
@@ -757,6 +788,7 @@ function triedMark(t, on){
 /* ===== תצוגות ===== */
 const dayEntry = d => { const e = (S.journal[d] ||= {good:[''],hard:[''],learned:[''],want:[''],free:''}); J_SECS.forEach(s => { if(!Array.isArray(e[s.k])) e[s.k] = ['']; }); if(typeof e.free!=='string') e.free=''; return e; };
 const hasText = e => e && ((e.free||'').trim() || J_SECS.some(s => cnt(e[s.k]) > 0));
+let rsEdit = '';
 let moneyNote = '', editId = '', wmode = 'write', sumP = 'week', sumOff = 0, choreEvery = 0, choreSug = null, surpriseTag = '';
 
 function monster(k, sz){
@@ -774,6 +806,10 @@ function monster(k, sz){
   else if(k==='heavy') face = eye(38,52,6)+eye(62,52,6)+`<path d="M30 42 L45 46 M70 42 L55 46" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><path d="M41 70 q9 -8 18 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 60 q-4 7 0 9 q4 -2 0 -9z" fill="#bfe3ff"/>`;
   else if(k==='stress') face = eye(38,50,7)+eye(62,50,7)+`<path d="M37 68 q4 -5 8 0 t8 0 t8 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M80 30 q-5 8 0 11 q5 -3 0 -11z" fill="#bfe3ff"/>`;
   else if(k==='angry') face = eye(38,52,6)+eye(62,52,6)+`<path d="M29 40 L46 48 M71 40 L54 48" stroke="${ink}" stroke-width="4" stroke-linecap="round"/><path d="M40 71 q10 -9 20 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M26 28 l6 10 l-10 -2z M74 28 l-6 10 l10 -2z" fill="${c}" stroke="${ink}" stroke-width="1.5"/>`;
+  else if(k==='hard') face = `<path d="M30 50 q7 -7 14 0 M56 50 q7 -7 14 0 M33 42 L44 38 M67 42 L56 38" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 72 q12 -12 24 0" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M33 55 q-3 6 0 8 q3 -2 0 -8z M67 55 q-3 6 0 8 q3 -2 0 -8z" fill="#bfe3ff"/><path d="M14 22 q4 -8 12 -5 q6 -6 13 0 q7 1 5 8 h-28 q-6 -1 -2 -3z" fill="#d9d4dc"/><path d="M20 30 v6 M28 30 v8 M36 30 v6" stroke="#9cc9f0" stroke-width="2" stroke-linecap="round"/>`;
+  else if(k==='fine') face = eye(38,50,6)+eye(62,50,6)+`<path d="M42 65 q8 5 16 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  else if(k==='good') face = `<path d="M31 51 q7 -8 14 0 M55 51 q7 -8 14 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 61 q12 14 24 0 z" fill="${ink}"/><path d="M78 22 q4 -6 8 -1 q4 -5 8 1 q0 6 -8 11 q-8 -5 -8 -11z" fill="#ff7aa8"/>`;
+  else if(k==='tired') face = `<path d="M31 51 q7 -2 14 0 M55 51 q7 -2 14 0" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="67" rx="5" ry="6" fill="${ink}"/><text x="72" y="30" font-family="Fredoka,sans-serif" font-size="16" font-weight="600" fill="${ink}">z</text><text x="82" y="20" font-family="Fredoka,sans-serif" font-size="12" font-weight="600" fill="${ink}">z</text>`;
   else face = `<circle cx="38" cy="49" r="7" fill="#fff"/><circle cx="62" cy="49" r="7" fill="#fff"/><circle cx="39" cy="48" r="3.5" fill="${ink}"/><circle cx="63" cy="48" r="3.5" fill="${ink}"/><path d="M37 61 q13 20 26 0 z" fill="${ink}"/><path d="M44 69 q6 5 12 0" stroke="#e88" stroke-width="3" fill="none"/><path d="M82 24 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#fff6c9"/>`;
   const cheeks = k==='angry' ? '' : `<circle cx="28" cy="62" r="5" fill="#ff9aa8" opacity=".5"/><circle cx="72" cy="62" r="5" fill="#ff9aa8" opacity=".5"/>`;
   return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" role="img" aria-label="${m.l}">${fur}${cheeks}${face}</svg>`;
@@ -807,17 +843,17 @@ function home(){
   let week = 0; for(let i=0;i<7;i++){ week += (S.meTime[dk(addDays(new Date(),-i))]||[]).length; }
   const tried = S.routine.tried.slice().sort((a,b)=>b.n-a.n);
   return `
-  <div class="row"><div class="grow"><p class="sub">${dateStr}</p><h1>${g}${S.name?', '+esc(S.name):''} ☁️</h1></div>
+  <div class="row"><img class="pet" src="apple-touch-icon.png" alt="הכלב והחתול"><div class="grow"><p class="sub">${dateStr}</p><h1>${g}${S.name?', '+esc(S.name):''} ☁️</h1></div>
     ${SHOW_LETTER?`<button class="btn soft icon" data-a="letter" aria-label="המכתב">💌</button>`:''}</div>
   ${(store.ls===false && store.idb===false)?`<div class="card" style="border:2px solid var(--terra)"><h3>⚠️ הנתונים לא נשמרים</h3><p>הדפדפן חוסם שמירה במצב הזה. בדקי שלא פתוח במצב גלישה פרטית, ושהאפליקציה נפתחת מהאייקון במסך הבית או מ-Safari, ולא מתוך וואטסאפ.</p></div>`:''}
   ${S.name?'':`<div class="card"><h3>איך לקרוא לך?</h3><div class="row"><input type="text" id="nm" placeholder="השם שלך"><button class="btn" data-a="name">שמירה</button></div></div>`}
   <div class="card">
     <h3>איך מרגישה עכשיו?</h3>
-    <div class="moods">${MOODS.map(x=>`<button class="mood ${m&&m.k===x.k?'on':''}" data-a="mood" data-k="${x.k}">${monster(x.k,46)}${x.l}</button>`).join('')}</div>
+    <div class="moods">${MOODS.map(x=>`<button class="mood ${m&&m.k===x.k?'on':''}" data-a="mood" data-k="${x.k}">${monster(x.k,44)}${x.l}</button>`).join('')}</div>
     ${m?`<p style="margin-top:12px">${m.s}</p>
       ${m.k==='stress'?`<div class="breath"><div></div><span class="sub">שאיפה איטית… ונשיפה ארוכה…</span></div>`:''}
       <div class="row wrap" style="margin-top:6px">
-        ${['heavy','stress','ok','angry'].includes(m.k)?`<button class="btn small" data-a="ci-open" data-m="day">לספר מה עובר עלי</button>`:`<button class="btn small" data-a="tab" data-tab="work">לאימון</button>`}
+        ${['heavy','stress','ok','angry','hard','tired'].includes(m.k)?`<button class="btn small" data-a="ci-open" data-m="day">לספר מה עובר עלי</button>`:`<button class="btn small" data-a="tab" data-tab="work">לאימון</button>`}
         <button class="btn small soft" data-a="tosum">הסיכום שלי 🧸</button>
       </div>`:`<div style="margin-top:8px"><button class="btn small ghost" data-a="tosum">הסיכום שלי 🧸</button></div>`}
   </div>
@@ -835,8 +871,9 @@ function home(){
     <div class="bar"><i style="width:${pct}%"></i></div>
     ${slots.map(([k,l])=>`
       <div class="slot">${l}</div>
-      <div class="item"><button class="check ${sug[k].done?'on':''}" data-a="rsdone" data-slot="${k}">${sug[k].done?'✓':''}</button>
-        <span class="grow ${sug[k].done?'done-t':''}">${esc(sug[k].t)}</span></div>
+      ${rsEdit===k?`<div class="row" style="margin:6px 0"><input type="text" id="rse-${k}" value="${esc(sug[k].t)}" aria-label="ההצעה שלי"><button class="btn small" data-a="rsedsave" data-slot="${k}">✓</button></div>`
+      :`<div class="item"><button class="check ${sug[k].done?'on':''}" data-a="rsdone" data-slot="${k}">${sug[k].done?'✓':''}</button>
+        <span class="grow ${sug[k].done?'done-t':''}">${esc(sug[k].t)}</span><button class="x" data-a="rsed" data-slot="${k}" aria-label="לשכתב את ההצעה">✏️</button></div>`}
       ${extra.filter(x=>x.slot===k).map(x=>`
         <div class="item"><button class="check ${x.done?'on':''}" data-a="rxdone" data-id="${x.id}">${x.done?'✓':''}</button>
         <span class="grow ${x.done?'done-t':''}">${esc(x.t)}</span>
@@ -882,17 +919,17 @@ function weekV(){
     <button class="btn small soft" data-a="woff" data-o="1" ${wOff>=3?'disabled':''}>הבא ›</button></div>`;
   let body = '';
   if(!cfg){
-    body = `<div class="card"><h3>איך נראה השבוע שלך?</h3><p class="sub">באילו ימים את עובדת? אחר כך נבחר משמרת בוקר, ערב או כפולה, ונראה מתי יש זמן.</p>
+    body = `<div class="card"><h3>איך נראה השבוע שלך?</h3><p class="sub">באילו ימים את עובדת? אחר כך נבחר משמרת: בוקר, מלצרית ערב, טלפנית או בר, ונראה מתי יש זמן.</p>
       <div style="margin-top:8px">${DAYS.map((n,i)=>`<button class="chip ${WT.includes(i)?'on':''}" data-a="wt" data-n="${i}">${n}</button>`).join('')}</div>
       <div class="row wrap" style="margin-top:6px"><button class="btn" data-a="wsave">להמשיך</button></div></div>`;
   } else {
     const dates = weekDates(ws), freeDays = dates.filter(d=>!cfg.work.includes(pd(d).getDay()));
-    const windows = dates.filter(d=>{ const s=shiftOf(cfg,d); return cfg.work.includes(pd(d).getDay()) && (s==='morning'||s==='evening'); });
+    const windows = dates.filter(d=>{ const s=shiftOf(cfg,d); return cfg.work.includes(pd(d).getDay()) && !!(SH(s) && SH(s).w); });
     const upcomingFree = freeDays.filter(d => pd(d) >= addDays(new Date(),-1));
     body = `<div class="card ${upcomingFree.length||windows.length?'sage':''}">
       ${freeDays.length?`<h3>יש לך ${freeDays.length===1?'יום פנוי אחד':freeDays.length+' ימים פנויים'} 🌿</h3>
-        <p>${freeDays.map(d=>DAYS[pd(d).getDay()]).join(', ')}.${windows.length?' ועוד חלונות בימי עבודה: '+windows.map(d=>DAYS[pd(d).getDay()]+' '+(shiftOf(cfg,d)==='morning'?'בערב':'בבוקר')).join(', ')+'.':''} מה תרצי לעשות? אימון, תחביב, מטלה, זמן עם עצמי או ביחד?</p>`
-      :`<h3>שבוע עמוס, ימי עבודה כל הימים 💼</h3><p>${windows.length?'יש חלונות קטנים: '+windows.map(d=>DAYS[pd(d).getDay()]+' '+(shiftOf(cfg,d)==='morning'?'בערב':'בבוקר')).join(', ')+'.':'גם ככה אפשר למצוא רגע קטן: 10 דקות אחרי העבודה שהן רק שלך.'}</p>`}
+        <p>${freeDays.map(d=>DAYS[pd(d).getDay()]).join(', ')}.${windows.length?' ועוד חלונות בימי עבודה: '+windows.map(d=>DAYS[pd(d).getDay()]+' '+SH(shiftOf(cfg,d)).w).join(', ')+'.':''} מה תרצי לעשות? אימון, תחביב, מטלה, זמן עם עצמי או ביחד?</p>`
+      :`<h3>שבוע עמוס, ימי עבודה כל הימים 💼</h3><p>${windows.length?'יש חלונות קטנים: '+windows.map(d=>DAYS[pd(d).getDay()]+' '+SH(shiftOf(cfg,d)).w).join(', ')+'.':'גם ככה אפשר למצוא רגע קטן: 10 דקות אחרי העבודה שהן רק שלך.'}</p>`}
       <div class="row wrap" style="margin-top:8px"><button class="btn small" data-a="wsuggest">הציעי לי תוכנית</button><button class="btn small ghost" data-a="wedit">שינוי ימי עבודה</button></div>
     </div>
     ${dates.map(d=>{
@@ -901,19 +938,19 @@ function weekV(){
         <span class="dtag ${work?'work':'free'}">${work?'💼 עבודה':'🌿 פנוי'}</span>
         ${work&&d<=dk()?(S.money.earn[d]?`<span class="tag t2">${fm(S.money.earn[d].amt)}</span>`:`<button class="chip" style="margin:0;font-size:12px" data-a="egoto" data-d="${d}">כמה הרווחת?</button>`):''}</div>
         ${work?`<div style="margin:6px 0">${Object.entries(SHIFTS).map(([k,s])=>`<button class="chip ${sh===k?'on':''}" style="margin:0 0 6px 6px;font-size:13px" data-a="shift" data-d="${d}" data-k="${k}">${s.l} <span class="sub">${s.h}</span></button>`).join('')}
-          ${sh?`<p class="sub" style="margin:2px 0 0">🌿 ${SHIFTS[sh].free}</p>`:`<p class="sub" style="margin:2px 0 0">באיזו משמרת? ככה אראה מתי יש זמן פנוי.</p>`}</div>`:''}
+          ${SH(sh)?`<p class="sub" style="margin:2px 0 0">🌿 ${SH(sh).free}</p>`:`<p class="sub" style="margin:2px 0 0">באיזו משמרת? ככה אראה מתי יש זמן פנוי.</p>`}</div>`:''}
         ${planList(d)}
         <div class="addrow">
           <button class="chip" data-a="padd" data-d="${d}" data-k="workout">💪 אימון</button>
           <button class="chip" data-a="padd" data-d="${d}" data-k="hobby">🎨 תחביב</button>
           <button class="chip" data-a="padd" data-d="${d}" data-k="chore">🧹 מטלה</button>
-          <button class="chip" data-a="padd" data-d="${d}" data-k="me">☕ לעצמי / ממה שבא לי</button>
+          <button class="chip" data-a="padd" data-d="${d}" data-k="me">🧘‍♀️ לעצמי</button>
           <button class="chip" data-a="padd" data-d="${d}" data-k="together">💞 ביחד</button>
           <button class="chip" data-a="padd" data-d="${d}" data-k="rest">😴 מנוחה</button>
         </div>
         <div class="row" style="margin-top:8px"><input type="text" id="pc-${d}" placeholder="משהו משלי… (נשמר לבנק ההצעות)"><button class="btn small" data-a="pcustom" data-d="${d}">+</button></div></div>`;}).join('')}`;
   }
-  const edcard = `<div class="card"><h3>✏️ עריכת בנקי ההצעות</h3><p class="sub" style="margin:0 0 6px">מה שמוצע לי באקראי. אפשר לשנות, למחוק ולהוסיף משלי.</p>${[['me','☕ לעצמי'],['wk','💪 ספורט'],['hs','🎨 תחביבים'],['ht','💞 ביחד'],['ch','🧹 מטלות']].map(([k,l])=>`<button class="chip" data-a="be-open" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const edcard = `<div class="card"><h3>✏️ עריכת בנקי ההצעות</h3><p class="sub" style="margin:0 0 6px">מה שמוצע לי באקראי. אפשר לשנות, למחוק ולהוסיף משלי.</p>${[['me','🧘‍♀️ לעצמי'],['wk','💪 ספורט'],['hs','🎨 תחביבים'],['ht','💞 ביחד'],['ch','🧹 מטלות']].map(([k,l])=>`<button class="chip" data-a="be-open" data-k="${k}">${l}</button>`).join('')}</div>`;
   return `<h1>השבוע שלי</h1><p class="sub">לראות איפה יש זמן, ולשים בו דברים שאני באמת רוצה. ✏️ לערוך, 🎲 רעיון אחר.</p>${nav}${body}${edcard}`;
 }
 
@@ -1220,6 +1257,153 @@ function earnForm(date){
     <input type="text" id="e-note" data-nokey="1" placeholder="…מילה או שתיים על המשמרת (לא חובה)" value="${esc(moneyNote)}" style="margin:2px 0 6px">
     <div class="row"><input type="text" inputmode="decimal" id="e-amt" placeholder="כמה הרווחתי היום (משכורת וטיפים)" value="${esc(moneyAmt)}"><button class="btn" data-a="esave" data-d="${date}">שמירה</button></div>`;
 }
+
+/* ===== משימות (To-do) ===== */
+let tdShowDone = false;
+function tdLeft(due){
+  if(!due) return null;
+  const n = Math.round((pd(due) - pd(dk()))/864e5);
+  if(n < 0) return ['עבר הזמן','var(--blush)'];
+  if(n === 0) return ['היום','var(--blush)'];
+  if(n === 1) return ['מחר','var(--blush)'];
+  return ['עוד '+n+' ימים', n<=3 ? 'var(--butter)' : 'var(--sage-l)'];
+}
+function todoV(){
+  const open = S.todos.filter(t=>!t.done).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
+  const done = S.todos.filter(t=>t.done).sort((a,b)=>(b.dd||'')<(a.dd||'')?-1:1);
+  const row = t => { const l = t.done ? null : tdLeft(t.due);
+    return `<div class="item"><button class="check ${t.done?'on':''}" data-a="tdtog" data-id="${t.id}" aria-label="בוצע">${t.done?'✓':''}</button>
+      <span class="grow ${t.done?'done-t':''}">${esc(t.t)}${t.due?`<br><span class="sub">עד ${fmtD(pd(t.due))}</span>`:''}</span>
+      ${l?`<span class="dl" style="background:${l[1]}">${l[0]}</span>`:''}
+      <button class="x" data-a="tddel" data-id="${t.id}" aria-label="מחיקה">×</button></div>`; };
+  return `<h1>המשימות שלי 📝</h1><p class="sub">משימות ומטלות. מסמנים כשעשית, ורואים כמה ימים נשארו.</p>
+  <div class="card">
+    <input type="text" id="td-t" data-nokey="1" placeholder="מה צריך לעשות?" aria-label="משימה חדשה">
+    <div class="row" style="margin-top:8px"><input type="date" id="td-d" aria-label="עד מתי"><button class="btn" data-a="tdadd">הוספה</button></div>
+    <p class="sub" style="margin-top:6px">התאריך לא חובה.</p>
+  </div>
+  <div class="card">${open.length?open.map(row).join(''):'<p class="sub">אין משימות פתוחות. איזה כיף 🌷</p>'}</div>
+  ${done.length?`<details class="card" ${tdShowDone?'open':''}><summary>בוצעו (${done.length})</summary>${done.map(row).join('')}</details>`:''}`;
+}
+
+function moneyPlan(){
+  const m = S.money, R = m.reserve, P = m.plan, a = m.splitPre, c = m.splitPost;
+  let res = R.cur, tot = {fun:0,sav:0,inv:0}, rows = [];
+  for(let i=1;i<=3;i++){
+    const a_ = k => a[k]/100, c_ = k => c[k]/100;
+    const gap = Math.max(0, R.goal - res), toRes = Math.min(P.cash, gap), over = P.cash - toRes;
+    const g = k => P.sal*a[k]/100 + over*c[k]/100;
+    const mo = {fun:g('fun'), sav:g('sav'), inv:g('inv')};
+    const fs = {fun:P.sal*a_('fun'), sav:P.sal*a_('sav'), inv:P.sal*a_('inv')}, fc = {fun:over*c_('fun'), sav:over*c_('sav'), inv:over*c_('inv')};
+    res += toRes; ['fun','sav','inv'].forEach(k => tot[k] += mo[k]);
+    rows.push({i, res, toRes, over, mo, fs, fc, tot:Object.assign({},tot)});
+  }
+  const gap0 = Math.max(0, R.goal - R.cur);
+  return {gap:gap0, rows, first:rows[0], monthsToGoal: gap0===0 ? 0 : (P.cash>0 ? gap0/P.cash : null)};
+}
+const usd = n => '$' + (Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+const wtxt = w => (Math.round(w*10)/10).toString();
+function stkAmt(PL){ const K = S.money.stk; return K.amt>0 ? K.amt : Math.round(PL.first.mo.sav + PL.first.mo.inv); }
+function nextInvest(){
+  const t = pd(dk()), cd = S.money.cycleDay || 10;
+  let n = new Date(t.getFullYear(), t.getMonth(), cd, 12);
+  if(n < t) n = new Date(t.getFullYear(), t.getMonth()+1, cd, 12);
+  return {d:n, left:Math.round((n - t)/864e5)};
+}
+function stkCard(PL){
+  const K = S.money.stk, fx = S.money.fx, rate = fx.rate>0 ? fx.rate : 3.2;
+  const amt = stkAmt(PL), tw = K.stocks.reduce((a,s)=>a+(+s.w||0),0) || 1;
+  const grp = g => K.stocks.filter(s=>s.g===g);
+  const dep = s => K.dep[s.id] || {ils:0,usd:0};
+  const gsum = (g,f) => grp(g).reduce((a,s)=>a+f(s),0);
+  const G = [['sav','🏦','חיסכון'],['inv','📈','השקעות']];
+  const tile = ([g,e,n]) => `<div><b>${fm(gsum(g,s=>dep(s).ils))}</b><span>${e} ${n} כרגע · ${usd(gsum(g,s=>dep(s).usd))}</span></div>`;
+  const allI = K.stocks.reduce((a,s)=>a+dep(s).ils,0), allU = K.stocks.reduce((a,s)=>a+dep(s).usd,0);
+  const block = ([g,e,n]) => {
+    const w = gsum(g,s=>+s.w||0), nowI = amt*w/tw;
+    return `<div class="stkh"><b>${e} ${n} · ${wtxt(w)}%</b><span>${fm(nowI)} · ${usd(nowI/rate)}</span></div>` + grp(g).map(s => {
+      const a = amt*(+s.w||0)/tw, d = dep(s);
+      return `<div class="stkr"><div><b>${esc(s.t)}</b><span class="sub">${wtxt(+s.w||0)}% · מצטבר ${fm(d.ils)} · ${usd(d.usd)}</span></div><b class="num">${fm(a)}</b><b class="num">${usd(a/rate)}</b></div>`;
+    }).join('');
+  };
+  const last = K.log[K.log.length-1];
+  const dt = fx.date ? fx.date.split('-').reverse().slice(0,2).join('/') : '';
+  return `<div class="card"><h3>📈 כמה להפקיד בכל מניה</h3>
+    <p class="sub" style="margin:0 0 6px">הסכום החודשי מתחלק לפי המשקל של כל מניה.</p>
+    <div class="row wrap"><input type="text" inputmode="numeric" id="st-amt" data-nokey="1" value="${Math.round(amt)}" style="flex:1 1 110px" aria-label="סכום החודש בשקלים"><button class="btn small soft" data-a="stkamt">עדכון סכום</button>${K.amt>0?`<button class="btn small ghost" data-a="stkauto">אוטומטי</button>`:''}</div>
+    <p class="sub" style="margin:4px 0 0">${K.amt>0?'סכום שהגדרת ידנית':'מחושב מהתחזית: שכר + עודף מזומן'}</p>
+    <div class="stkfx"><b>💵 1$ = ₪${(Math.round(rate*1000)/1000)}</b><span class="sub grow">${fx.date ? (fx.man?'שער ידני · ':'שער יומי · ')+dt : 'שער התחלתי, עדיין לא עודכן'}</span><button class="btn small ghost" data-a="fxrefresh">עדכון שער</button></div>
+    <details><summary>להזין שער ידנית</summary><div class="row" style="margin-top:6px"><input type="text" inputmode="decimal" id="fx-man" data-nokey="1" placeholder="למשל 3.25" value="${rate}"><button class="btn small" data-a="fxsave">שמירה</button></div></details>
+    <div class="stats" style="margin-top:10px">${G.map(tile).join('')}<div><b>${fm(allI)}</b><span>💼 סה״כ · ${usd(allU)}</span></div><div><b>${fm(PL.first.mo.fun)}</b><span>🎀 תקציב כיף לחודש (לא מצטבר)</span></div></div>
+    <div class="stkhead"><span></span><span>₪ שקלים</span><span>$ דולרים</span></div>
+    ${G.map(block).join('')}
+    ${Math.abs(tw-100)>0.05?`<p class="sub" style="color:#c0504d;margin:8px 0 0">שימי לב: המשקלים מסתכמים ב-${wtxt(tw)}% ולא ב-100. החישוב מנורמל כדי שהכול יחולק.</p>`:''}
+    <button class="btn" style="margin-top:12px;width:100%" data-a="stkdep">✅ רשמתי הפקדה לחודש הזה</button>
+    ${last?`<p class="sub" style="margin:6px 0 0">הפקדה אחרונה: ${last.d.split('-').reverse().slice(0,2).join('/')} · ${fm(last.ils)} <button class="btn small ghost" data-a="stkundo">ביטול ההפקדה האחרונה</button></p>`:''}
+    <details style="margin-top:10px"><summary>עדכון יתרות לפי בית ההשקעות</summary>
+      <p class="sub" style="margin:6px 0 0">כמה יש כרגע בכל מניה, בשקלים:</p>
+      ${K.stocks.map(s=>`<div class="row" style="margin-top:6px"><span class="grow">${esc(s.t)}</span><input type="text" inputmode="numeric" id="stb-${s.id}" data-nokey="1" value="${Math.round(dep(s).ils)}" style="flex:0 0 110px" aria-label="יתרה ${esc(s.t)}"></div>`).join('')}
+      <button class="btn small" style="margin-top:8px" data-a="stkbal">שמירת יתרות</button></details>
+    <details style="margin-top:10px"><summary>עריכת מניות ומשקלים</summary>
+      ${K.stocks.map(s=>`<div class="row" style="margin-top:6px"><input type="text" id="stn-${s.id}" data-nokey="1" value="${esc(s.t)}" style="flex:2 1 80px" aria-label="שם"><input type="text" inputmode="decimal" id="stw-${s.id}" data-nokey="1" value="${wtxt(+s.w||0)}" style="flex:1 1 60px" aria-label="משקל באחוזים"><span class="sub">${s.g==='sav'?'🏦':'📈'}</span><button class="x" data-a="stkdel" data-id="${s.id}" aria-label="מחיקה">×</button></div>`).join('')}
+      <button class="btn small" style="margin-top:8px" data-a="stksave">שמירת משקלים (צריך 100%)</button>
+      <div class="row wrap" style="margin-top:10px"><input type="text" id="stk-n" data-nokey="1" placeholder="מניה חדשה" style="flex:2 1 90px"><select id="stk-g" style="flex:1 1 80px"><option value="inv">📈 השקעות</option><option value="sav">🏦 חיסכון</option></select><button class="btn small" data-a="stkadd">+</button></div>
+    </details>
+    <p class="sub" style="margin:10px 0 0">הסכומים בדולר מחושבים לפי השער ביום ההפקדה. כלי לארגון ולא ייעוץ השקעות.</p>
+  </div>`;
+}
+async function fxFetch(force){
+  const fx = S.money.fx, today = dk();
+  if(!force && fx.date === today) return true;
+  const srcs = [['https://open.er-api.com/v6/latest/USD', j => j && j.rates && j.rates.ILS], ['https://api.frankfurter.app/latest?from=USD&to=ILS', j => j && j.rates && j.rates.ILS]];
+  for(const [u,pick] of srcs){
+    try{
+      const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 7000);
+      const r = await fetch(u, {signal:ctl.signal}); clearTimeout(t);
+      const v = +pick(await r.json());
+      if(v > 1 && v < 10){ if(S.money.fx.man && !force) return true; S.money.fx = {rate:Math.round(v*1000)/1000, date:today, man:false}; save(); if(tab==='money') render(); return true; }
+    }catch(e){}
+  }
+  return false;
+}
+function portfolioCard(PL){
+  const m = S.money, R = m.reserve, P = m.plan, f = PL.first, pct = clamp(R.cur/Math.max(1,R.goal)*100, 0, 100);
+  const T = f.mo, sum = Math.max(1, T.fun+T.sav+T.inv), pc = v => Math.round(v/sum*100);
+  const NX = nextInvest();
+  return `<div class="card nextinv"><p style="margin:0">להשקיע החודש, ב-${m.cycleDay||10} לחודש</p>
+    <div style="font-size:38px;font-family:'Fredoka',sans-serif;line-height:1.1">${fm(stkAmt(PL))}</div>
+    <p style="font-size:14px;margin:2px 0 0">${NX.left===0?'היום זה היום להשקיע 💸':'ההשקעה הבאה ב-'+fmtD(NX.d)+', עוד '+NX.left+' ימים'}</p>
+    <div class="split"><i style="width:${pc(T.inv)}%;background:#9AA2F2"></i><i style="width:${pc(T.sav)}%;background:#8FD9A8"></i><i style="width:${pc(T.fun)}%;background:#F6D36B"></i></div>
+    <p style="font-size:13px;margin:6px 0 0">🟣 השקעות · 🟢 חיסכון · 🟡 כיף</p></div>
+  <div class="card"><h3>💰 מה נכנס החודש</h3>
+    <p class="sub" style="margin:0 0 6px">כתבי כמה קיבלת במזומן וכמה עבר לך לחשבון, והכול יתחלק לבד.</p>
+    <label class="sub" style="display:block;margin:4px 0 2px" for="pl-sal">💳 עבר לחשבון (שכר ואשראי)</label>
+    <input type="text" inputmode="numeric" id="pl-sal" data-nokey="1" placeholder="כמה עבר לחשבון" value="${P.sal||''}">
+    <label class="sub" style="display:block;margin:8px 0 2px" for="pl-cash">💵 מזומן</label>
+    <input type="text" inputmode="numeric" id="pl-cash" data-nokey="1" placeholder="כמה קיבלתי במזומן" value="${P.cash||''}">
+    <div class="stkhead" style="grid-template-columns:1fr 70px 70px 70px"><span></span><span>מהחשבון</span><span>ממזומן</span><span>סה״כ</span></div>
+    ${[['inv','📈 השקעות'],['sav','🏦 חיסכון'],['fun','🎀 כיף']].map(([k,n])=>`<div class="stkr" style="grid-template-columns:1fr 70px 70px 70px"><b>${n}</b><span class="num">${fm(f.fs[k])}</span><span class="num">${fm(f.fc[k])}</span><b class="num">${fm(f.mo[k])}</b></div>`).join('')}
+    ${f.toRes>0?`<div class="stkr" style="grid-template-columns:1fr 70px 70px 70px"><b>🪣 לקופת המזומן</b><span></span><span class="num">${fm(f.toRes)}</span><b class="num">${fm(f.toRes)}</b></div>`:''}
+    <p style="margin:10px 0 0"><b>להשקעה החודש (חיסכון + השקעות): ${fm(T.sav+T.inv)}</b><br><span class="sub">מתחלק למניות בכרטיס שלמטה. כיף: ${fm(T.fun)}.</span></p>
+    <details style="margin-top:10px"><summary>3 חודשים קדימה</summary>
+      ${PL.rows.map(r=>`<div class="item" style="align-items:flex-start"><span class="grow"><b>חודש ${r.i}</b> · קופה ${fm(r.res)} · 🎀 תקציב כיף ${fm(r.mo.fun)}<br><span class="sub">השקעות ${fm(r.tot.inv)} · חיסכון ${fm(r.tot.sav)}</span></span></div>`).join('')}</details>
+    <details style="margin-top:10px"><summary>שינוי אחוזי החלוקה</summary>
+      <p class="sub" style="margin:6px 0 4px">מהשכר (השקעות / חיסכון / כיף, צריך להסתכם ב-100)</p>
+      <div class="row wrap"><input type="text" inputmode="numeric" id="sp1-inv" value="${m.splitPre.inv}" style="flex:1 1 70px" aria-label="השקעות"><input type="text" inputmode="numeric" id="sp1-sav" value="${m.splitPre.sav}" style="flex:1 1 70px" aria-label="חיסכון"><input type="text" inputmode="numeric" id="sp1-fun" value="${m.splitPre.fun}" style="flex:1 1 70px" aria-label="כיף"></div>
+      <p class="sub" style="margin:8px 0 4px">מעודף המזומן (השקעות / חיסכון / כיף)</p>
+      <div class="row wrap"><input type="text" inputmode="numeric" id="sp2-inv" value="${m.splitPost.inv}" style="flex:1 1 70px" aria-label="השקעות"><input type="text" inputmode="numeric" id="sp2-sav" value="${m.splitPost.sav}" style="flex:1 1 70px" aria-label="חיסכון"><input type="text" inputmode="numeric" id="sp2-fun" value="${m.splitPost.fun}" style="flex:1 1 70px" aria-label="כיף"></div>
+      <button class="btn small" style="margin-top:8px" data-a="splsave">שמירה</button></details>
+  </div>
+  <div class="card sage"><h3>🪣 קופת המזומן: היעד ${fm(R.goal)}</h3>
+    <div class="row" style="align-items:baseline"><b style="font-size:26px;font-family:'Fredoka',sans-serif">${fm(R.cur)}</b><span class="sub grow" style="color:inherit;opacity:.8">מתוך ${fm(R.goal)}</span></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <p style="margin:6px 0 0">${PL.gap ? `חסרים עוד <b>${fm(PL.gap)}</b>. עד שהקופה מתמלאת, המזומן נכנס אליה קודם.` : '🎉 היעד הושג. כל מזומן מתחלק עכשיו.'}</p>
+    <div class="row" style="margin-top:8px"><input type="text" inputmode="numeric" id="rs-add" placeholder="הוספתי מזומן"><button class="btn small" data-a="rsadd">+</button></div>
+    <details style="margin-top:6px"><summary>עדכון סכום ויעד</summary>
+      <div class="row wrap" style="margin-top:6px"><input type="text" inputmode="numeric" id="rs-cur" placeholder="יש לי עכשיו" value="${R.cur}" style="flex:1 1 100px"><input type="text" inputmode="numeric" id="rs-goal" placeholder="יעד" value="${R.goal}" style="flex:1 1 100px"><button class="btn small" data-a="rssave">שמירה</button></div></details>
+  </div>
+  ${stkCard(PL)}`;
+}
 function moneyV(){
   const m = S.money, D = cycData(), MS = moneyStats();
   const lad = [...m.ladder].sort((a,b)=>a.min-b.min);
@@ -1246,14 +1430,13 @@ function moneyV(){
   <p class="sub">מחזור ${fd(D.c.s)} – ${fd(D.c.e)} · שכר ב-${fd(D.c.pay)} (בעוד ${D.payIn} ימים)</p>
   <div class="card warm">
     <p class="sub" style="color:inherit;opacity:.85;margin:0">הרווחתי עד עכשיו</p>
-    <div style="font-size:38px;font-family:'Varela Round',sans-serif">${fm(D.total)}</div>
+    <div style="font-size:38px;font-family:'Fredoka',sans-serif">${fm(D.total)}</div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <p style="font-size:14px;margin:0">${D.n} משמרות${D.n?` · ממוצע ${fm(D.avg)} למשמרת`:''}${D.planned?` · ${D.planned} משמרות מתוכננות עד סוף המחזור`:''}</p>
   </div>
   ${MS?`<div class="card"><h3>הממוצעים שלי 📊</h3>
     <div class="stats"><div><b>${fm(MS.perShift)}</b><span>למשמרת</span></div><div><b>${fm(MS.perDay)}</b><span>ליום (כולל חופשיים)</span></div><div><b>${fm(MS.perWeek)}</b><span>לשבוע</span></div><div><b>${fm(MS.perMonth)}</b><span>לחודש</span></div></div>
     <p class="sub" style="margin:8px 0 0">לפי ${MS.n} משמרות, ${MS.weeks} שבועות ו-${MS.months} מחזורי שכר.</p></div>`:''}
-  <div class="card sage"><h3>זמן לנוח?</h3><p>${restMsg}</p></div>
   ${D.missing.length?`<div class="card"><h3>ימי עבודה שעוד לא רשמת</h3><div>${D.missing.map(k=>`<button class="chip" data-a="edate" data-d="${k}">${DAYS[pd(k).getDay()]} ${fmtD(pd(k))}</button>`).join('')}</div></div>`:''}
   <div class="card"><h3>לרשום יום עבודה</h3>
     <input type="date" id="e-date" value="${date}" style="margin-bottom:8px">
@@ -1261,36 +1444,10 @@ function moneyV(){
     ${date===dk()?`<button class="btn small ghost" style="margin-top:8px" data-a="eskip" data-d="${date}">לא עבדתי היום</button>`:''}
     ${recent.length?`<div style="margin-top:10px">${recent.map(([d,v])=>`<div class="item" style="align-items:flex-start"><span class="grow">${DAYS[pd(d).getDay()]} ${fmtD(pd(d))}${v.how?` <span class="tag t2">${(HOWS.find(h=>h[0]===v.how)||[,''])[1]}</span>`:''}${v.note?`<br><span class="sub">${esc(v.note)}</span>`:''}</span><b>${fm(v.amt)}</b><button class="x" data-a="edel" data-d="${d}">×</button></div>`).join('')}</div>`:''}
   </div>
-  <div class="card sage"><h3>לאן הכסף הולך 🧭</h3>
-    <p style="opacity:.85;font-size:15px;margin:0 0 8px">מתוך ההכנסה, אני קובעת כמה למותרות וכמה להשקעות. מה שנשאר הולך לחיסכון.</p>
-    <p class="sub" style="color:inherit;margin:0 0 4px">הכנסה לחישוב: <b>${fm(income)}</b> ${m.incomeOv>0?'(ידני)':'(מה שהרווחתי במחזור)'}</p>
-    <div class="row wrap">
-      <input type="text" inputmode="numeric" id="al-inc" placeholder="הכנסה ידנית (לא חובה)" value="${m.incomeOv||''}" style="flex:1 1 140px">
-      <input type="text" inputmode="numeric" id="al-fun" placeholder="מותרות" value="${fun||''}" style="flex:1 1 90px">
-      <input type="text" inputmode="numeric" id="al-inv" placeholder="השקעות" value="${inv||''}" style="flex:1 1 90px">
-      <input type="text" inputmode="numeric" id="al-liq" placeholder="עו״ש נזיל" value="${+al.liquid||''}" style="flex:1 1 90px">
-    </div>
-    <button class="btn small" style="margin-top:8px" data-a="alsave">שמירה</button>
-    ${over?`<p style="margin-top:8px">⚠️ המותרות וההשקעות יחד גדולים מההכנסה, אז אין מה לחסוך החודש.</p>`:''}
-    ${income>0?`<div class="split"><i style="width:${seg(fun)}%;background:var(--butter)"></i><i style="width:${seg(inv)}%;background:var(--terra)"></i><i style="width:${seg(sav)}%;background:var(--sage)"></i></div>`:''}
-    <div class="stats" style="margin-top:10px">
-      <div><b>${fm(fun)}</b><span>🎀 תקציב מותרות</span></div>
-      <div><b>${fm(inv)}</b><span>📈 השקעות</span></div>
-      <div><b>${fm(sav)}</b><span>🏦 חיסכון</span></div>
-      <div><b>${fm(+al.liquid||0)}</b><span>💧 עו״ש נזיל</span></div>
-    </div>
-    ${fun?`<p style="margin:10px 0 4px">הוצאתי מהמותרות: <b>${fm(D.spent)}</b> · נשארו <b>${fm(Math.max(0,funLeft))}</b></p>
-      <div class="row"><input type="text" inputmode="numeric" id="fs" placeholder="הוצאתי על משהו נעים"><button class="btn small soft" data-a="fspend">+</button></div>`:''}
-  </div>
-  <div class="card"><h3>אם אעבוד פחות</h3><p class="sub">תחזית לסוף המחזור לפי הממוצע שלך למשמרת.</p>${scen}</div>
-  <div class="card"><h3>כמה מספיק לי?</h3>
-    <p class="sub">כשאגיע לסכום, אפשר לעבוד פחות ימים בשבוע.</p>
-    ${lad.map((x,i)=>`<div class="item"><span class="grow">מ-<b>${fm(x.min)}</b>: עד <b>${x.days}</b> ימים בשבוע</span><button class="x" data-a="ladel" data-i="${m.ladder.indexOf(x)}">×</button></div>`).join('')}
-    <div class="row" style="margin-top:8px"><input type="text" inputmode="numeric" id="lm" placeholder="סכום"><input type="text" inputmode="numeric" id="ld" placeholder="ימים" style="max-width:90px"><button class="btn small" data-a="ladd2">+</button></div>
-  </div>
+  ${portfolioCard(moneyPlan())}
   <p class="sub center" style="margin:12px 0">הנתונים נשמרים רק אצלך בטלפון.</p>`;
 }
-const views = {home, week:weekV, money:moneyV, work:workV, hobby, goals, write};
+const views = {home, week:weekV, todo:todoV, money:moneyV, work:workV, hobby, goals, write};
 
 /* ===== דקה איתי: כתיבה או דיבור שנשמרים ביומן ===== */
 function micBtn(){ return dict ? `<button class="btn mic ${dictOn?'live':''}" id="micb" data-a="ci-mic" aria-label="הקלטה">🎙️</button>` : ''; }
@@ -1361,6 +1518,46 @@ const A = {
   backup:async()=>{ const ok=await copy(JSON.stringify(S)); toast(ok?'הגיבוי הועתק. שמרי אותו במקום בטוח':'לא הצלחתי להעתיק'); return 0; },
   bshare:async()=>{ const txt = JSON.stringify(S); try{ if(navigator.share){ await navigator.share({title:'גיבוי הפינה שלי', text:txt}); return 0; } }catch(e){ if(e && e.name==='AbortError') return 0; } const ok = await copy(txt); toast(ok?'הגיבוי הועתק. שמרי אותו במקום בטוח':'לא הצלחתי להעתיק'); return 0; },
   restore:()=>{ const v=val('restore'); if(!v) return 0; try{ const o=JSON.parse(v); localStorage.setItem(KEY, JSON.stringify(o)); S=load(); save(true); toast('השחזור הושלם'); }catch(e){ toast('הגיבוי לא תקין'); return 0; } },
+  /* שגרה: לשכתב הצעה */
+  rsed:(d)=>{ rsEdit = d.slot; },
+  rsedsave:(d)=>{ const v = val('rse-'+d.slot); rsEdit = ''; if(!v) return; const s = routToday(d.slot); if(v!==s.t){ s.t = v; edAdd(S,'r_'+d.slot,v); toast('נשמר. ההצעה שלך נכנסה גם לבנק ההצעות'); } },
+  /* משימות */
+  tdadd:()=>{ const t = val('td-t'); if(!t){ toast('כתבי מה צריך לעשות'); return 0; } const due = val('td-d'); S.todos.push({id:uid(), t, due:due||'', done:false, d:dk()}); },
+  tdtog:(d)=>{ const x = S.todos.find(y=>y.id===d.id); if(!x) return 0; x.done = !x.done; x.dd = x.done ? dk() : ''; if(x.done) toast('כל הכבוד 💗'); },
+  tddel:(d)=>{ S.todos = S.todos.filter(y=>y.id!==d.id); },
+  /* כסף: חלוקה ומניות */
+  rsadd:()=>{ const v = numv('rs-add'); if(!isFinite(v) || v<=0){ toast('כתבי כמה מזומן להוסיף'); return 0; } S.money.reserve.cur += v; toast('נוסף לקופה'); },
+  rssave:()=>{ const c = numv('rs-cur'), g = numv('rs-goal'); if(!isFinite(c) || !isFinite(g) || g<=0){ toast('כתבי סכומים תקינים'); return 0; } S.money.reserve = {cur:c, goal:g}; toast('נשמר'); },
+  splsave:()=>{
+    const g = (p) => ({inv:numv(p+'-inv'), sav:numv(p+'-sav'), fun:numv(p+'-fun')});
+    const a = g('sp1'), b = g('sp2'), ok = o => ['inv','sav','fun'].every(k => isFinite(o[k]) && o[k]>=0) && Math.round(o.inv+o.sav+o.fun)===100;
+    if(!ok(a) || !ok(b)){ toast('כל שלישיית אחוזים צריכה להסתכם ב-100'); return 0; }
+    S.money.splitPre = a; S.money.splitPost = b; toast('נשמר');
+  },
+  stkamt:()=>{ const v = numv('st-amt'); if(!isFinite(v) || v<=0){ toast('כתבי סכום'); return 0; } S.money.stk.amt = v; toast('הסכום עודכן'); },
+  stkauto:()=>{ S.money.stk.amt = 0; },
+  fxsave:()=>{ const v = numv('fx-man'); if(!isFinite(v) || v<1 || v>10){ toast('כתבי שער תקין, למשל 3.25'); return 0; } S.money.fx = {rate:v, date:dk(), man:true}; toast('השער נשמר'); },
+  fxrefresh:()=>{ toast('מעדכן שער…'); fxFetch(true).then(ok => { if(ok) render(); else toast('לא הצלחתי להתחבר, אפשר להזין שער ידנית'); }); return 0; },
+  stkdep:()=>{
+    const K = S.money.stk, rate = S.money.fx.rate, amt = stkAmt(moneyPlan()), tw = K.stocks.reduce((a,s)=>a+(+s.w||0),0);
+    if(!(amt>0) || !(tw>0) || !(rate>0)){ toast('חסר סכום, משקלים או שער'); return 0; }
+    const parts = {};
+    K.stocks.forEach(s => { const il = amt*(+s.w||0)/tw, us = il/rate, d = (K.dep[s.id] = K.dep[s.id] || {ils:0,usd:0}); d.ils += il; d.usd += us; parts[s.id] = [il,us]; });
+    K.log.push({d:dk(), ils:amt, rate, parts}); toast('ההפקדה נרשמה 💚');
+  },
+  stkundo:()=>{ const K = S.money.stk, L = K.log.pop(); if(!L) return 0; Object.keys(L.parts).forEach(id => { const d = K.dep[id]; if(d){ d.ils -= L.parts[id][0]; d.usd -= L.parts[id][1]; } }); toast('בוטלה'); },
+  stksave:()=>{
+    const K = S.money.stk, nw = K.stocks.map(s => ({s, t:val('stn-'+s.id), w:numv('stw-'+s.id)}));
+    if(nw.some(x => !x.t || !isFinite(x.w) || x.w<0)){ toast('בדקי שמות ומשקלים'); return 0; }
+    const sum = nw.reduce((a,x)=>a+x.w,0);
+    if(Math.abs(sum-100) > 0.05){ toast('המשקלים מסתכמים ב-' + wtxt(sum) + '%, צריך 100'); return 0; }
+    nw.forEach(x => { x.s.t = x.t; x.s.w = x.w; }); toast('נשמר');
+  },
+  stkadd:()=>{ const t = val('stk-n'); if(!t) return 0; const g = val('stk-g')==='sav' ? 'sav' : 'inv'; S.money.stk.stocks.push({id:uid(), t, g, w:0}); toast('נוספה עם משקל 0, עדכני משקלים'); },
+  stkbal:()=>{ const K = S.money.stk, r = S.money.fx.rate>0 ? S.money.fx.rate : 3.2; let ch = 0;
+    K.stocks.forEach(s => { const v = numv('stb-'+s.id); if(!isFinite(v) || v<0) return; const d = (K.dep[s.id] = K.dep[s.id] || {ils:0,usd:0}); if(Math.abs(d.ils - v) > 0.5){ d.ils = v; d.usd = v/r; ch++; } });
+    toast(ch ? 'היתרות עודכנו' : 'לא היה שינוי'); },
+  stkdel:(d)=>{ const K = S.money.stk; K.stocks = K.stocks.filter(s => s.id!==d.id); },
   /* שגרה */
   rsdone:(d)=>{ const s = routToday(d.slot); s.done = !s.done; triedMark(s.t, s.done); if(s.done) toast('התחלת הרגל קטן 🌱'); },
   radd:(d)=>{ const v=val('ri-'+d.slot); if(!v) return 0; ((S.routine.sug[dk()] ||= {}).extra ||= []).push({id:uid(), t:v, slot:d.slot, done:false}); },
@@ -1529,6 +1726,12 @@ document.addEventListener('input', ev => {
   if(t.id==='cit'){ if(CI) CI.text = t.value; return; }
   if(t.id==='e-amt'){ moneyAmt = t.value; return; }
   if(t.id==='e-note'){ moneyNote = t.value; return; }
+  if(t.id==='pl-cash' || t.id==='pl-sal'){
+    const c = numv('pl-cash'), s = numv('pl-sal'); S.money.plan = {cash:isFinite(c)?c:0, sal:isFinite(s)?s:0};
+    const id = t.id, pos = t.selectionStart; save(); render();
+    const n = document.getElementById(id); if(n){ try{ n.focus(); n.setSelectionRange(pos,pos); }catch(e){} }
+    return;
+  }
   const j = t.dataset && t.dataset.j; if(!j) return;
   const e = dayEntry(jdate);
   if(j==='free') e.free = t.value;
@@ -1546,6 +1749,7 @@ document.addEventListener('input', ev => {
 
 store.ls = lsTest();
 render();
+fxFetch(false);
 if(SHOW_LETTER && !S.seenLetter) showLetter();
 (async()=>{
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
